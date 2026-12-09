@@ -9,3 +9,7 @@ Notes on debate before a judge who knows a system of parity constraints.
   opinions are wrong at random, and conditions under which no local debate does.
   Draft of 9 December 2026. Section 7 of the note lists what is known from the
   literature and what has not been checked.
+
+- `factor-graphs/index.html`: "Debate on factor graphs". The longer page of
+  definitions, known and proved results, and open problems that the note above
+  was extracted from. Draft of 9 December 2026.
