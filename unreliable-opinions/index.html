@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debate before a judge with unreliable opinions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{ /* layout: one reading column; every definition is stated in words first; tables scroll sideways */
+  --bg:#f4f6f9; --surface:#ffffff; --ink:#1a2130; --muted:#586273; --line:#d5dae3; --accent:#2c4a9a; --tint:#e9eef9;
+  --ok:#1c6b45; --ok-bg:#e0f2e8; --src:#2c4a9a; --src-bg:#e3e9f8; --kn:#0d6470; --kn-bg:#dcf0f2; --sk:#7d5200; --sk-bg:#f6ead0; --op:#9a2f2f; --op-bg:#f7e2e2;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif; --sans:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --bg:#11151c; --surface:#19202b; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2b3442; --accent:#93abf2; --tint:#1e2740;
+  --ok:#7fd3a6; --ok-bg:#163326; --src:#a9bcf5; --src-bg:#1f2a4a; --kn:#7fd0da; --kn-bg:#12343a; --sk:#e6c16f; --sk-bg:#3a2e12; --op:#f0a3a3; --op-bg:#3d1c1c; } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#11151c; --surface:#19202b; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2b3442; --accent:#93abf2; --tint:#1e2740;
+  --ok:#7fd3a6; --ok-bg:#163326; --src:#a9bcf5; --src-bg:#1f2a4a; --kn:#7fd0da; --kn-bg:#12343a; --sk:#e6c16f; --sk-bg:#3a2e12; --op:#f0a3a3; --op-bg:#3d1c1c; }
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 var(--serif)}
+main{max-width:47rem;margin:0 auto;padding:2rem 1.1rem 4rem}
+h1,h2,h3{font-family:var(--sans);text-wrap:balance;line-height:1.25}
+h1{font-size:2rem;margin:.2rem 0 .5rem}
+h2{font-size:1.35rem;margin:2.8rem 0 .6rem;padding-top:.7rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+a{color:var(--accent)} a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.kicker{font-family:var(--sans);font-size:.85rem;color:var(--muted);margin:0}
+.lede{color:var(--muted);margin:.2rem 0 1rem}
+.legend{display:flex;flex-wrap:wrap;gap:.45rem 1.1rem;font-family:var(--sans);font-size:.86rem;color:var(--muted);margin:1rem 0;padding:.7rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.legend span.item{display:inline-flex;gap:.4rem;align-items:baseline}
+.st{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.02em;padding:.08rem .45rem;border-radius:3px;white-space:nowrap;vertical-align:.08em}
+.st.ok{color:var(--ok);background:var(--ok-bg)} .st.src{color:var(--src);background:var(--src-bg)} .st.kn{color:var(--kn);background:var(--kn-bg)}
+.st.sk{color:var(--sk);background:var(--sk-bg)} .st.op{color:var(--op);background:var(--op-bg)}
+nav.toc{font-family:var(--sans);font-size:.92rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.8rem 0 0}
+nav.toc a{text-decoration:none} nav.toc a:hover{text-decoration:underline}
+.env{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:.65rem 1rem .7rem;margin:1rem 0}
+.env > p{margin:.4rem 0} .env ul,.env ol{margin:.3rem 0;padding-left:1.3rem} .env li{margin:.25rem 0}
+.env .hd{font-family:var(--sans);font-weight:600;margin-top:0}
+.env .hd .nm{font-weight:400;color:var(--muted)}
+.env.plain{border-left-color:var(--line)}
+.idea{margin:1.1rem 0 .4rem} .idea b{font-family:var(--sans)}
+.proof{margin:.4rem 0 1.3rem}
+details.proof > summary{cursor:pointer;font-family:var(--sans);font-size:.9rem;font-weight:600;color:var(--accent);padding:.2rem 0;width:fit-content}
+details.proof > summary:hover{text-decoration:underline}
+details.proof[open]{border-left:3px solid var(--line);padding-left:.9rem}
+details.proof[open] > summary{margin-left:-.9rem;padding-left:.9rem}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.tools button{font-family:var(--sans);font-size:.86rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem .7rem;cursor:pointer}
+.tools button:hover{border-color:var(--accent)}
+@media print{.tools{display:none}} .proof > p{margin:.45rem 0} .proof ul{margin:.3rem 0;padding-left:1.3rem} .proof li{margin:.3rem 0}
+.qed{float:right;color:var(--muted)}
+.note{border-left:3px solid var(--line);padding:.1rem 0 .1rem .9rem;color:var(--muted);margin:1rem 0}
+.note b{font-family:var(--sans);color:var(--ink)}
+sup.fn{font-family:var(--sans);font-size:.7em;font-weight:600} sup.fn a{text-decoration:none;padding:0 .15em}
+.footnotes{border-top:1px solid var(--line);margin:1.2rem 0 0;padding-top:.5rem;font-size:.88rem;color:var(--muted)} .footnotes p{margin:.4rem 0}
+.scroll{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:.9rem;line-height:1.45;background:var(--surface)}
+caption{caption-side:top;text-align:left;font-weight:600;padding:.3rem 0}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--tint);font-weight:600}
+.katex{font-size:1.04em} .katex-display{overflow-x:auto;overflow-y:hidden;padding:.25rem 0;margin:.7em 0}
+figure{margin:1rem 0} figcaption{font-family:var(--sans);font-size:.86rem;color:var(--muted);margin-top:.3rem}
+svg text{font-family:var(--sans);font-size:13px;fill:var(--ink)}
+.g-edge{stroke:var(--muted);stroke-width:1} .g-var{fill:var(--surface);stroke:var(--ink);stroke-width:1.2} .g-fac{fill:var(--tint);stroke:var(--accent);stroke-width:1.2}
+ol.res > li{margin:.6rem 0} ol.probs > li{margin:.7rem 0}
+.star{font-family:var(--sans);font-size:.72rem;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:.04rem .35rem;vertical-align:.1em}
+ul.src li{margin:.35rem 0}
+details.env > summary{cursor:pointer}
+details.env > summary:hover .nm{color:var(--accent)}
+details.env:not([open]) > summary{margin-bottom:0}
+h2.sec-head{cursor:pointer}
+h2.sec-head .sec-toggle{font:inherit;line-height:1;color:var(--muted);background:none;border:0;padding:0;margin-right:.35rem;width:1em;cursor:pointer}
+h2.sec-head .sec-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h2.sec-head:hover .sec-toggle{color:var(--accent)}
+a.ref{white-space:nowrap}
+a.ref.thm{font-family:var(--sans);font-size:.92em;font-weight:600;text-decoration:none;background:var(--tint);border:1px solid var(--accent);border-radius:3px;padding:.02rem .35rem}
+td a.ref.thm{font-size:1em}
+</style>
+</head>
+<body>
+
+<main>
+<p class="kicker">Note · 9 December 2026 · Nina Zubrilina, with Claude</p>
+<h1>Debate before a judge with unreliable opinions</h1>
+<ul>
+<li><em>Setting.</em> The judge knows parity constraints \(\Phi\) on a set of claims, and has an opinion about every claim. Each opinion is wrong with probability \(\omega\), independently of the others. Two debaters know \(\Phi\), the opinions, and the true value of every claim.</li>
+<li><em>Question.</em> One debater maintains that a claim \(x\) is true, the other that it is false. For which \(\Phi\) and \(\omega\) is there a debate, at small cost to the judge, that the debater with the true value wins?</li>
+</ul>
+
+<p><strong>The framework.</strong> Section 2 says what any debate of the kind defined in Section 1 can do. Its outcome is a function of what the judge holds, and the functions that a cheap debate can produce are the results of computations of small depth on what the judge holds (<a href="#p4">Proposition 4</a>, <a href="#t7">Theorem 7</a>, <a href="#p8">Proposition 8</a>). This part is known.</p>
+
+<p><strong>The two results.</strong></p>
+<ol>
+<li><a href="#t11">Theorem 11</a> in Section 3. If near \(x\) the constraints form a regular tree with at least three constraints per claim, and \(\omega\) is below a threshold, then a cheap debate returns the true value of \(x\) with probability close to 1. The judge reads only bits near \(x\).</li>
+<li><a href="#t18">Theorem 18</a> in Section 5. If \(\omega\) is above a second, larger threshold, no debate whose judge reads only bits near \(x\) does this, whatever its cost.</li>
+</ol>
+
+<p><strong>The other sections.</strong></p>
+<ul>
+<li><a href="#sec4">Section 4</a> gives systems that satisfy the assumption of Theorem 11: random regular systems, among them those of the no-go note (Corollary 14).</li>
+<li><a href="#sec6">Section 6</a> is about debates whose judge may read bits far from \(x\). They do not need the opinions, but their rules have to contain a derivation of \(x\), or else the debate is longer (Proposition 20).</li>
+<li><a href="#sec7">Section 7</a> says which parts are known and what has not been checked. Definitions marked with an asterisk are discussed in <a href="#r25">Remark 25</a>.</li>
+</ul>
+<p>Proofs are folded: select "Proof" under a statement to open one. Select a section heading to collapse or expand that section.</p>
+<div class="tools"><button type="button" id="secs-close">Collapse all sections</button><button type="button" id="secs-open">Expand all sections</button><button type="button" id="proofs-open">Open all proofs</button><button type="button" id="proofs-close">Close all proofs</button></div>
+
+<h2 id="glossary">Glossary</h2>
+
+<div class="scroll">
+<table>
+<caption>Terms</caption>
+<thead><tr><th>Term</th><th>Meaning</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><strong>claim</strong> / variable</td><td>A statement that is true or false, with value 1 or 0. The claim that the debate is about is the target \(x\).</td><td>Definition 1</td></tr>
+<tr><td><strong>constraint</strong> / parity check</td><td>Says that the values of its arguments add up to its bit mod 2.</td><td>Definition 1</td></tr>
+<tr><td><strong>parity system</strong>, <strong>solution</strong>, <strong>structure</strong></td><td>A set of constraints; an assignment that satisfies all of them; the system without its bits.</td><td>Definition 1</td></tr>
+<tr><td><strong>factor graph</strong> / Tanner graph</td><td>Claims and constraints as vertices, with an edge between a constraint and each of its arguments.</td><td>Definition 1</td></tr>
+<tr><td><strong>opinion</strong> / prior belief</td><td>A value that the judge holds for a single claim. It may be wrong.</td><td>Definition 2</td></tr>
+<tr><td><strong>truth</strong>, <strong>judge's system</strong>, its <strong>bits</strong></td><td>The solution that gives the true values; what the judge holds, namely the constraints with their bits and the opinions; one bit for each constraint and one opinion for each claim.</td><td>Definition 2</td></tr>
+<tr><td><strong>debate</strong>, <strong>move</strong>, <strong>protocol</strong></td><td>Two debaters move in turn, then the judge reads a few bits and names the winner by a fixed decision rule. The protocol is the set of rules: the moves, the bits read, and the decision rule.</td><td>Definition 3</td></tr>
+<tr><td><strong>cost</strong> of a debate</td><td>\(d\log_2K+q\): the bits that the judge hears plus the bits of its own system that it reads.</td><td>Definition 3</td></tr>
+<tr><td><strong>returns</strong></td><td>A debate returns the value maintained by the debater who can force a win.</td><td>Definition 3</td></tr>
+<tr><td><strong>procedure</strong>, <strong>correction procedure</strong></td><td>A recipe by which the judge could work out a value from its own system if it had the time, written as a fixed list of small steps; one that is meant to correct the errors of the system. Not the same as a protocol: a procedure is what a debate is about.</td><td>Definition 5</td></tr>
+<tr><td><strong>debate on a procedure</strong>; <strong>claimant</strong>, <strong>opponent</strong></td><td>The claimant states the result and, round by round, the inputs of one step; the opponent picks an input or asks the judge to check the step.</td><td>Definition 6</td></tr>
+<tr><td><strong>distance</strong>; <strong>near \(x\)</strong>; <strong>local</strong></td><td>Two claims in a common constraint are at distance 1. A bit is near \(x\) if it is the opinion about a claim, or the bit of a constraint, within a given distance of \(x\). A debate is local if the judge reads only bits near \(x\).</td><td>Definition 9</td></tr>
+<tr><td><strong>\((c,k)\)-regular tree around \(x\) up to distance \(R\)</strong></td><td>Near \(x\), the constraints \(\Phi\) have \(c\) constraints per claim, \(k\) claims per constraint, and no cycle. The opinions do not enter.</td><td>Definition 9</td></tr>
+<tr><td><strong>telling procedure</strong>, <strong>estimate</strong></td><td>The correction procedure of this note, and the value it computes for \(x\).</td><td>Definition 10</td></tr>
+<tr><td><strong>forced claim</strong>, <strong>interrogation</strong></td><td>A claim with the same value in every solution; the debate of the no-go note, in which values of claims are stated until a constraint is violated.</td><td>Definition 15</td></tr>
+<tr><td><strong>derivation</strong>, <strong>independent constraints</strong></td><td>A set of constraints that add up to an equation in \(x\) alone; no set of constraints adds up to the empty equation.</td><td>Definition 19</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="scroll">
+<table>
+<caption>Symbols</caption>
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(x\); \(u,v\); \(a,b\)</td><td>the target claim; other claims; constraints</td></tr>
+<tr><td>\(\sigma_u\), \(o_u\), \(b_a\)</td><td>true value of \(u\); opinion about \(u\); bit of the constraint \(a\)</td></tr>
+<tr><td>\(d\)</td><td>number of moves of a debate, that is, how long the debate is</td></tr>
+<tr><td>\(K\)</td><td>number of possibilities per move, that is, how much a debater says in one move: \(\log_2K\) bits</td></tr>
+<tr><td>\(q\)</td><td>number of bits of its own system that the judge reads at the end, that is, the amount of work the judge has to do</td></tr>
+<tr><td>\(F\)</td><td>number of inputs of a step of a procedure, that is, how many values the claimant states in one round</td></tr>
+<tr><td>\(c\), \(k\), \(B\)</td><td>constraints per claim; claims per constraint; \(B=(c-1)(k-1)\)</td></tr>
+<tr><td>\(T\)</td><td>number of rounds of the telling procedure; there is no cycle within distance \(T+1\) of \(x\)</td></tr>
+<tr><td>\(\omega\)</td><td>probability that an opinion is wrong</td></tr>
+<tr><td>\(\lambda\), \(m\)</td><td>\(\lambda=(c-1)(k-1)\omega+(k-1)^{c-1}\omega^{c-2}\); \(m=\lceil c/2\rceil\)</td></tr>
+<tr><td>\(\phi\), \(\varepsilon^*(c,k)\), \(\hat y\)</td><td>\(\phi(y)=(1-(1-y)^{k-1})^{c-1}\); the threshold \(\min_y y/\phi(y)\) of Section 5; the point where it is attained</td></tr>
+<tr><td>\(N\), \(M(x)\), \(D(x)\)</td><td>number of claims; number of constraints in the derivation of \(x\); interrogation depth</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="sec1">1. Setting</h2>
+
+<p class="idea">This section defines what the judge holds (Definitions 1 and 2), what a debate is, and what it costs the judge (Definition 3).</p>
+
+<div class="env def" id="d1">
+<p class="hd">Definition 1 <span class="nm">(parity system)</span></p>
+<p>There is a finite set \(V\) of <em>claims</em>. An <em>assignment</em> \(\sigma\colon V\to\{0,1\}\) gives each claim a value, where 1 means true. A <em>constraint</em> \(a\) consists of a set of claims, its <em>arguments</em>, and a <em>bit</em> \(b_a\in\{0,1\}\). The assignment \(\sigma\) <em>satisfies</em> \(a\) if</p>
+\[ \sum_{u\in a}\sigma_u\equiv b_a\pmod 2 . \]
+<p>A <em>parity system</em> \(\Phi\) is a finite set of constraints, and a <em>solution</em> is an assignment that satisfies all of them. The <em>structure</em> of \(\Phi\) is the list of its claims and constraints together with the arguments of each constraint, without the bits. The <em>factor graph</em> of \(\Phi\) has the claims and the constraints as vertices, and an edge between a constraint and each of its arguments.</p>
+</div>
+
+<div class="env def" id="d2">
+<p class="hd">Definition 2 <span class="nm">(system with opinions)</span><sup class="fn"><a href="#r25" aria-label="Remark 25 on the definitions">*</a></sup></p>
+<p>A <em>system with opinions</em> consists of a parity system \(\Phi\), a solution \(\sigma\) of \(\Phi\), called the <em>truth</em>, and for each claim \(u\) an <em>opinion</em> \(o_u\in\{0,1\}\). The opinion is <em>wrong</em> if \(o_u\ne\sigma_u\). The <em>judge's system</em> is \(\Phi\) with its bits, together with the opinions. The judge does not know \(\sigma\). The bits \(b_a\) and the opinions \(o_u\) are the <em>bits of the judge's system</em>: one for each constraint and one for each claim. The structure of \(\Phi\) is not counted among them.</p>
+</div>
+
+<div class="env def" id="d3">
+<p class="hd">Definition 3 <span class="nm">(debate, protocol, cost)</span><sup class="fn"><a href="#r25" aria-label="Remark 25 on the definitions">*</a></sup></p>
+<p>A <em>debate</em> about a claim \(x\) has two debaters. One maintains \(x=1\) and the other maintains \(x=0\). They move in turn. A <em>move</em> is a choice among at most \(K\) possibilities; which possibilities there are may depend on the earlier moves. After at most \(d\) moves the debate ends. The judge then reads at most \(q\) bits of its system, where the choice of each bit may depend on the moves and on the bits read before, and names the winner by a <em>decision rule</em>: a fixed function of the moves and of the bits read.</p>
+<p>The <em>protocol</em> consists of the possible moves, the bits that the judge reads, and the decision rule. It is fixed before the debate. It may depend on the structure of \(\Phi\), but not on the bits of the judge's system. This definition does not fix the protocol: every protocol gives a debate, and Definition 6 is one particular choice.</p>
+<p>The debate <em>returns</em> the value maintained by the debater who can force a win. This is the value of \(x\) that the judge ends up accepting. The opinions are not changed by the debate.</p>
+<p>The <em>cost</em> of the debate to the judge is \(d\log_2K+q\): the number of bits that the judge hears, plus the number of bits of its own system that it reads.</p>
+</div>
+
+<p><strong>What Definition 3 assumes.</strong> The statements of this note are about debates of this kind and no others.</p>
+<ul>
+<li>Both debaters know the judge's system completely, the opinions included, and they know the truth.</li>
+<li>Both see every move, and there is no randomness.</li>
+<li>The judge decides from the moves and from its own system alone. It has no other access to the truth.</li>
+<li>The judge knows the structure of \(\Phi\) at no cost. Only the bits of its system are counted.</li>
+<li>There is one debate. The judge does not carry what it accepted into a later debate.</li>
+</ul>
+
+<p><strong>Why the cost has two parts.</strong> A bound on \(q\) alone means little. Suppose \(x\) has the same value in every solution of \(\Phi\). The debater who maintains \(x=1\) states a value for every claim, and the other debater names a constraint that these values violate. The judge reads the bit of that constraint and checks it. If the value of \(x\) is 1, the first debater states a solution and no constraint is violated. If it is 0, every assignment with \(x=1\) violates some constraint. So two moves and \(q=1\) suffice, without any opinions. But the judge has heard a value for every claim: \(K=2^N\), and the cost is more than \(N\).</p>
+
+<h2 id="sec2">2. What a debate can return</h2>
+
+<p class="idea">The value that a debate returns depends only on the judge's system, not on the truth (Proposition 4).<br>A debate of a given cost returns what a computation of about that depth on the judge's system returns (Theorem 7, Proposition 8).</p>
+
+<div class="env" id="p4">
+<p class="hd">Proposition 4 <span class="nm">(the returned value depends only on the judge's system)</span> <span class="st ok">Proved</span></p>
+<p>In every debate, whatever \(d\), \(K\) and \(q\) are, for each choice of the judge's bits exactly one debater can force a win. So the returned value is a function of the judge's bits. It does not depend on the truth, and it depends only on bits that the judge reads at some end of the debate. Consequently:</p>
+<ol type="a">
+<li>The probability that the debate returns \(\sigma_x\) is at most that of the best rule for deciding \(x\) from the bits that the judge can read.</li>
+<li>The debater who maintains \(\sigma_x\) can force a win exactly when this function has the value \(\sigma_x\). The moves that win are determined by the judge's system. Whether they are true statements about the claims plays no part.</li>
+</ol>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>For fixed bits the debate is a finite game without draws in which both players see everything, and the winner at each end is determined by the moves and the bits read there. Work backwards from the ends: at a position where a debater is to move, this debater can force a win exactly if this is so at one of the positions that a move leads to. So at every position exactly one debater can force a win, and who it is depends only on the bits that are read at the ends below that position. <span class="qed">∎</span></p>
+</details>
+
+<div class="env def" id="d5">
+<p class="hd">Definition 5 <span class="nm">(procedure)</span><sup class="fn"><a href="#r25" aria-label="Remark 25 on the definitions">*</a></sup></p>
+<p>A <em>procedure</em> is a recipe by which the judge could work out a value from its own system if it had the time. The judge never carries it out: the debaters argue about what it would give. So the procedure specifies the function of the judge's bits to which the debate resolves (Theorem 7). An example is "revise every opinion with the help of the constraints, do this \(T\) times, and then take the opinion about \(x\)".</p>
+<p>Formally, a procedure is a finite list of <em>steps</em>. Each step has a value in \(\{0,1\}\), computed by a fixed rule from at most \(q\) of the many bits of the judge's system and from the values of at most \(F\) earlier steps, the <em>inputs</em> of the step. Which bits and which inputs a step uses does not depend on any value. A step without inputs has <em>depth</em> 0, and any other step has depth one more than the largest depth of its inputs. The <em>result</em> is the value of the last step. Like a protocol, a procedure may depend on the structure of the judge's system, but not on its bits. A procedure that is meant to correct errors in the judge's system is a <em>correction procedure</em>.</p>
+</div>
+
+<div class="env def" id="d6">
+<p class="hd">Definition 6 <span class="nm">(debate on a procedure)</span></p>
+<p>This is one particular form of debate, by repeated challenge. One side states an answer. When challenged, it states the smaller answers that its answer rests on. The other side picks the one it thinks is wrong, and this repeats until what is left is small enough for the judge to check directly. Here the answer is the result of a procedure, and the smaller answers are the values of the steps it is computed from. As a form it is narrow: only one side makes statements, and the other only chooses. But among the debates of Definition 3 it is not narrow in what it can return: by Proposition 8 below, whatever a debate of any form returns, a debate of this form returns too.</p>
+<p>Formally, let a procedure be given. One debater is the <em>claimant</em> and the other the <em>opponent</em>. The claimant states a value for the last step, which becomes the <em>current step</em>. In each round the claimant states a value for every input of the current step. The opponent then does one of two things.</p>
+<ol>
+<li><em>Check.</em> The judge reads the bits that the current step uses and applies its rule to the stated values of its inputs. The claimant wins if the outcome is the value stated for the current step, and loses otherwise.</li>
+<li><em>Descend.</em> The opponent chooses an input. It becomes the current step, with the value stated for it.</li>
+</ol>
+<p>At a step without inputs only the check is possible. For a debate about \(x\) in the sense of Definition 3, the debater who maintains \(x=1\) is the claimant and states the value 1 for the last step.</p>
+</div>
+
+<div class="env" id="t7">
+<p class="hd">Theorem 7 <span class="nm">(a debate on a procedure returns its result)</span> <span class="st ok">Proved</span> <span class="st kn">Known</span></p>
+<p>The claimant can force a win if and only if the value stated for the last step is the result of the procedure. So the debate on a procedure returns its result. If the last step has depth \(\ell\), the debate has at most \(\ell+1\) rounds, which are at most \(2(\ell+1)\) moves with at most \(2^F\) possibilities each, and the judge reads at most \(q\) bits, those of one step. So its cost is at most \(2(\ell+1)F+q\).</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>By induction on the depth of the current step, we show that the claimant can force a win from a current step if and only if the value stated for it is the value that the procedure computes. Let the stated value be the computed one. The claimant states the computed values of the inputs. A check then succeeds, and after a descent the current step again carries its computed value. Let the stated value differ from the computed one. If the claimant states the computed values of all inputs, the check fails. Otherwise some input has a stated value that is not the computed one, the opponent descends to it, and wins by induction. A step of depth 0 has no inputs, and the check decides. Each round lowers the depth of the current step by at least 1. In a round the claimant chooses among at most \(2^F\) lists of values, and the opponent among at most \(F+1\le2^F\) possibilities. <span class="qed">∎</span></p>
+</details>
+
+<div class="env" id="p8">
+<p class="hd">Proposition 8 <span class="nm">(every debate returns the result of a procedure)</span> <span class="st kn">Known</span></p>
+<p>Let a debate have at most \(d\) moves, at most \(K\) possibilities per move, and a judge who reads at most \(q\) bits. Then the value it returns is the result of the following procedure of depth \(d\). For each end of the debate there is a step of depth 0 that reads fewer than \(2^q\) bits and has the value 1 if the debater who maintains \(x=1\) wins at that end. Above these there is one layer of steps for each move, and each such step has at most \(K\) inputs. In a layer for a move of the debater who maintains \(x=1\), a step has the value 1 if at least one of its inputs is 1. In the other layers, a step has the value 1 if all its inputs are 1.</p>
+<p>The same value is the result of a procedure with at most two inputs and one bit per step, of depth at most \(d\lceil\log_2K\rceil+q\).</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>This is the backward induction in the proof of Proposition 4, written as a computation. At an end the judge reads at most \(q\) bits one after another, so the winner depends on fewer than \(2^q\) bits. For the second statement, replace each step with \(K\) inputs by a tree of at most \(\lceil\log_2K\rceil\) layers of steps with two inputs. Replace each step of depth 0 by at most \(q\) layers of steps of the form "if this bit is 1 take the value of the first input, otherwise that of the second", which follow the judge's reading. <span class="qed">∎</span></p>
+</details>
+
+<p><strong>Summary of this section.</strong> Every debate in the sense of Definition 3 resolves to a function of the judge's bits (Proposition 4). A procedure specifies such a function, and the debate on it resolves to exactly that function, at a cost of at most \(2(\ell+1)F+q\) (Theorem 7). Conversely, the function to which a debate of cost \(d\log_2K+q\) resolves is the result of a procedure of depth at most \(d\lceil\log_2K\rceil+q\) with two inputs and one bit per step (Proposition 8). So cost and depth correspond up to a constant factor, when the steps are small. Nothing in this section uses that the constraints are parity constraints: it holds for a judge who holds any list of bits. Sections 3 to 6 use the parity constraints.</p>
+<p>Hence the task of designing a cheap debate that returns the true value of \(x\) is the same as the task of finding a procedure of small depth, with few inputs and bits per step, whose result is the true value of \(x\) with high probability. Section 3 does this for one case. For computations by machines this correspondence between alternating choices and depth is classical (Chandra, Kozen and Stockmeyer; cited from memory).</p>
+
+<h2 id="sec3">3. A debate that returns the true value</h2>
+
+<p class="idea">The goal of this section is Theorem 11. It says the following.</p>
+<ul>
+<li><em>Setting.</em> The judge knows the constraints \(\Phi\), and has opinions about all the claims, each of which is wrong with probability \(\omega\), independently of the others.</li>
+<li><em>Assumption.</em> Near \(x\) the constraints \(\Phi\) form a regular tree: every claim lies in \(c\ge3\) constraints, every constraint has \(k\) claims, and there are no cycles.<sup class="fn"><a href="#ex-nogo">*</a></sup> The opinions play no part in this condition.</li>
+<li><em>Conclusion.</em> If \(\omega\) is below a threshold that depends on \(c\) and \(k\), there is a debate with few rounds that returns the true value of \(x\) with probability close to 1.</li>
+</ul>
+<p class="note" id="ex-nogo">* For example, the systems of the no-go note: three claims in every constraint and three constraints on every claim, arranged at random. Around a given claim \(x\) such a system has no cycle up to distance about \(\tfrac18\log_2N\), with probability tending to 1 (Fact 13 in Section 4). This holds for all but a vanishing fraction of the claims, not for every claim, since a random system has a few short cycles. And it holds only up to that distance, which limits the number of rounds of revision to about \(\tfrac18\log_2N\).</p>
+<p>The reasons, in brief:</p>
+<ul>
+<li><em>Why it works.</em> A wrong opinion is contradicted by its constraints, because the constraints are right and most neighbouring opinions are right. So let every claim revise its opinion when all the constraints it hears from disagree with it. Each round of revision multiplies the chance of a wrong value by a factor \(\lambda\), which depends on \(\omega\) and on the numbers of constraints per claim and claims per constraint. If \(\lambda\lt1\), a few rounds make the error small.</li>
+<li><em>Where the debate comes in.</em> Revising everything near \(x\) is too much work for the judge. The debaters argue about what the revision would give, and the judge redoes one revision step, reading about four of its bits.</li>
+<li><em>How short and how reliable.</em> \(T\) rounds of revision need a debate of \(T+2\) rounds, and the chance of a wrong answer falls like a power of \(\lambda^T\).</li>
+</ul>
+<p>Definition 9 makes "near \(x\)" and the assumption precise. Definition 10 is the revision, written as a procedure.</p>
+
+<div class="env def" id="d9">
+<p class="hd">Definition 9 <span class="nm">(regular tree around \(x\); local debate)</span><sup class="fn"><a href="#r25" aria-label="Remark 25 on the definitions">*</a></sup></p>
+<p>Two different claims in a common constraint are at <em>distance</em> 1, and the distance between two claims is the smallest number of such steps from one to the other. The <em>part of the system within distance \(R\) of \(x\)</em> consists of the claims at distance at most \(R\) from \(x\) and the constraints all of whose arguments are among them. These notions concern \(\Phi\) only; the opinions do not enter.</p>
+<p>Let \(c\ge3\) and \(k\ge3\). The parity system \(\Phi\) is a <em>\((c,k)\)-regular tree around \(x\) up to distance \(R\)</em> if every claim at distance less than \(R\) from \(x\) is an argument of exactly \(c\) constraints, each of these constraints has exactly \(k\) arguments, and the factor graph of the part of the system within distance \(R\) of \(x\) has no cycle.</p>
+<p>A debate or a procedure is <em>local within distance \(R\) of \(x\)</em> if every bit that it can read is an opinion about a claim, or the bit of a constraint, of the part of the system within distance \(R\) of \(x\).</p>
+<p>Throughout, \(B=(c-1)(k-1)\).</p>
+</div>
+
+<div class="env def" id="d10">
+<p class="hd">Definition 10 <span class="nm">(telling procedure)</span></p>
+<p>Let \(\Phi\) be a \((c,k)\)-regular tree around \(x\) up to distance \(T+1\). For a claim \(u\), a constraint \(a\) of \(u\), and a round \(t\ge0\), the step "\(u\) tells \(a\) in round \(t\)" has the value \(m_t(u\to a)\) defined as follows.</p>
+<ul>
+<li>Round 0: \(m_0(u\to a)=o_u\).</li>
+<li>Round \(t\ge1\): each constraint \(b\ne a\) of \(u\) <em>gives</em> \(u\) the value
+\[ g_{t-1}(b\to u)\ \equiv\ b_b+\sum_{v\in b,\ v\ne u}m_{t-1}(v\to b)\pmod 2 . \]
+If all \(c-1\) of these values differ from \(o_u\), then \(m_t(u\to a)=1-o_u\). Otherwise \(m_t(u\to a)=o_u\).</li>
+<li>Last step: the <em>estimate</em> of \(x\) is the value that more than half of the \(c\) values \(g_T(b\to x)\) take, and \(o_x\) if exactly half of them take each value.</li>
+</ul>
+<p>The value \(m_t(u\to a)\) leaves out what \(a\) itself gives \(u\); the proof uses this. The steps of round \(t\) belong to claims at distance \(T+1-t\) from \(x\), and the last step has depth \(T+1\). In coding theory this procedure is Gallager's decoding algorithm.</p>
+</div>
+
+<div class="env" id="t11">
+<p class="hd">Theorem 11 <span class="nm">(the debate on the telling procedure)</span> <span class="st ok">Proved</span></p>
+<p>Let \(c\ge3\), \(k\ge3\), \(T\ge0\). Take a system with opinions whose parity system \(\Phi\) is a \((c,k)\)-regular tree around a claim \(x\) up to distance \(T+1\). Let \(\sigma\) be any truth, and let the opinions be wrong independently, each with probability \(\omega\). Put</p>
+\[ \lambda=(c-1)(k-1)\,\omega+(k-1)^{c-1}\,\omega^{c-2},\qquad m=\lceil c/2\rceil . \]
+<ol type="a">
+<li>The debate on the telling procedure returns the estimate of \(x\). It is local within distance \(T+1\) of \(x\). It has at most \(T+2\) rounds, that is, at most \(2(T+2)\) moves. At most \(1+c(k-1)+BT\) values are stated, and the judge reads at most \(c+1\) bits. So its cost is at most a constant times \(T+1\), where the constant depends only on \(c\) and \(k\).</li>
+<li>If \(\lambda\lt1\), then
+\[ P\bigl(\text{the estimate of }x\text{ differs from }\sigma_x\bigr)\ \le\ \binom cm\Bigl((k-1)\,\omega\,\lambda^{T}\Bigr)^{m}. \]</li>
+</ol>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>(a) The step "\(u\) tells \(a\) in round \(t\ge1\)" uses the opinion \(o_u\), the \(c-1\) bits \(b_b\), and the \(B\) steps \(m_{t-1}(v\to b)\) as inputs. The last step uses \(o_x\), \(c\) bits, and \(c(k-1)\) inputs. Theorem 7 applies with \(\ell=T+1\). The bits that a step reads are the opinion about a claim at distance at most \(T+1\) from \(x\), or that opinion and bits of constraints of a claim at distance at most \(T\). So the debate is local within distance \(T+1\) of \(x\). In the first round \(c(k-1)\) values are stated, and in each of at most \(T\) further rounds \(B\) values.</p>
+<p>(b) Call a value of a step <em>wrong</em> if it differs from the true value of the claim it belongs to: \(m_t(u\to a)\) is wrong if it differs from \(\sigma_u\), and \(g_t(b\to u)\) is wrong if it differs from \(\sigma_u\). Since \(\sigma\) satisfies \(b\), we have \(\sigma_u\equiv b_b+\sum_{v\in b,v\ne u}\sigma_v\). So \(g_{t-1}(b\to u)\) is wrong exactly when an odd number of the \(k-1\) values \(m_{t-1}(v\to b)\) are wrong. Hence which steps are wrong is determined by which opinions are wrong, and does not depend on \(\sigma\).</p>
+<p>Let \(p_t\) be the probability that \(m_t(u\to a)\) is wrong. By the regularity this is the same for all steps of round \(t\), and \(p_0=\omega\). Because there is no cycle, the values \(m_{t-1}(v\to b)\) that enter a step depend on disjoint sets of opinions, none of which is \(o_u\). So they are independent of each other and of \(o_u\). A value \(g_{t-1}(b\to u)\) is therefore wrong with probability</p>
+\[ \rho_{t-1}=\tfrac12\bigl(1-(1-2p_{t-1})^{k-1}\bigr)\ \le\ (k-1)\,p_{t-1}, \]
+<p>independently for the different \(b\). The value \(m_t(u\to a)\) is wrong in two cases: \(o_u\) is wrong and not all \(c-1\) values \(g\) differ from it, that is, at least one of them is wrong; or \(o_u\) is right and all \(c-1\) values \(g\) are wrong. So</p>
+\[ \begin{aligned} p_t&=\omega\bigl(1-(1-\rho_{t-1})^{c-1}\bigr)+(1-\omega)\,\rho_{t-1}^{\,c-1}\\ &\le(c-1)\,\omega\,\rho_{t-1}+\rho_{t-1}^{\,c-1}\\ &\le(c-1)(k-1)\,\omega\,p_{t-1}+(k-1)^{c-1}p_{t-1}^{\,c-1}. \end{aligned} \]
+<p>If \(p_{t-1}\le\omega\), then \(p_{t-1}^{\,c-1}\le\omega^{c-2}p_{t-1}\), so \(p_t\le\lambda\,p_{t-1}\le\omega\). By induction \(p_t\le\omega\lambda^t\) for all \(t\). The estimate differs from \(\sigma_x\) only if at least \(m\) of the \(c\) independent values \(g_T(b\to x)\) are wrong. This has probability at most \(\binom cm \rho_T^{\,m}\le\binom cm\bigl((k-1)p_T\bigr)^m\). <span class="qed">∎</span></p>
+</details>
+
+<p><strong>The case \(c=k=3\).</strong> Here \(\lambda=8\omega\) and \(m=2\), so for \(\omega\lt\tfrac18\)</p>
+\[ P\bigl(\text{the estimate of }x\text{ differs from }\sigma_x\bigr)\ \le\ 12\,\omega^2\,(8\omega)^{2T}. \]
+<p>For example, with \(\omega=0.05\) and \(T=5\) the bound is about \(3\cdot10^{-6}\). The debate has at most 7 rounds, and the judge reads at most 4 bits. The procedure itself uses the opinions about more than 6000 claims.</p>
+
+<div class="env plain" id="r12">
+<p class="hd">Remark 12 <span class="nm">(the debater who wins does not win by stating true values)</span></p>
+<p>This is Proposition 4(b) for the debate at hand. Let the estimate of \(x\) be \(\sigma_x\).</p>
+<ul>
+<li>If \(\sigma_x=1\), the debater who maintains the true value is the claimant. By Theorem 7 the claimant wins only by stating, at every step that is reached, the value that the procedure computes. For a step of round 0 this is the opinion \(o_u\). A claimant who states \(\sigma_u\) there loses the check whenever \(o_u\) is wrong, and the opponent can descend to any step. So a claimant who states true values at all steps loses as soon as one of the opinions that the procedure uses is wrong.</li>
+<li>If \(\sigma_x=0\), the debater who maintains the true value is the opponent, who states nothing. The opponent wins by descending, in each round, to an input whose stated value is not the value that the procedure computes, and this may be an input whose stated value is true.</li>
+</ul>
+</div>
+
+<h2 id="sec4">4. Random systems</h2>
+
+<p class="idea">The goal of this section is Corollary 14: in a random regular system, the assumption of Theorem 11 holds around a given claim up to distance about \(\tfrac14\log_BN\), so the theorem applies with \(T\) about \(\tfrac14\log_BN\). The section then compares this with the no-go note, whose systems are the case of three constraints per claim and three claims per constraint.</p>
+
+<div class="env plain" id="f13">
+<p class="hd">Fact 13 <span class="nm">(random regular systems have no short cycles near a given claim)</span> <span class="st kn">Known</span>, cited from memory and not proved here</p>
+<p>Let \(c,k\ge3\). Take a system chosen uniformly at random among those with \(N\) claims in which every constraint has \(k\) arguments and every claim is an argument of \(c\) constraints, and let \(x\) be a given claim. There is a constant \(c_0\), depending only on \(c\) and \(k\), such that for every \(R\ge1\) the part of the system within distance \(R\) of \(x\) contains a cycle with probability at most \(c_0\,B^{2R}/N\).</p>
+</div>
+
+<div class="env" id="c14">
+<p class="hd">Corollary 14 <span class="nm">(random systems)</span> <span class="st ok">Proved</span> given Fact 13</p>
+<p>Take a random system as in Fact 13, any truth, and opinions that are wrong independently with probability \(\omega\). Let \(T=\lfloor\tfrac14\log_BN\rfloor-1\). If \(\lambda\lt1\), the debate on the telling procedure for \(x\) has at most \(\tfrac14\log_BN+1\) rounds, the judge reads at most \(c+1\) bits, and</p>
+\[ P\bigl(\text{the debate does not return }\sigma_x\bigr)\ \le\ \binom cm\Bigl((k-1)\,\omega\,\lambda^{T}\Bigr)^{m}+\frac{c_0}{\sqrt N}\ \longrightarrow\ 0\qquad(N\to\infty). \]
+<p>For \(c=k=3\): \(\lambda=8\omega\), and if \(\omega\lt\tfrac18\), a debate with at most \(\tfrac18\log_2N+1\) rounds returns \(\sigma_x\) except with probability at most \(12\,\omega^2(8\omega)^{2T}+c_0/\sqrt N\).</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>By Fact 13 with \(R=T+1\le\tfrac14\log_BN\), the hypothesis of Theorem 11 fails with probability at most \(c_0B^{2R}/N\le c_0/\sqrt N\). Which opinions are wrong is independent of the system. Apply Theorem 11 when the hypothesis holds. <span class="qed">∎</span></p>
+</details>
+
+<p>The systems with \(c=k=3\) are those of Heckett's no-go note, which is about the following debate on a system without opinions.</p>
+
+<div class="env def" id="d15">
+<p class="hd">Definition 15 <span class="nm">(forced claim; interrogation)</span></p>
+<p>Let \(\Phi\) be a parity system with a solution. A claim \(x\) is <em>forced</em> if it has the same value in every solution. In the <em>interrogation game</em> for a forced claim \(x\), the Liar asserts the other value of \(x\). In each round the Prover names a claim, and the Liar states a value for it. The Prover wins as soon as some constraint has all its arguments named and is not satisfied by the stated values. The <em>interrogation depth</em> \(D(x)\) is the smallest number of rounds in which the Prover can force a win.</p>
+</div>
+
+<div class="env plain" id="f16">
+<p class="hd">Fact 16 <span class="nm">(the no-go note)</span> <span class="st src">Source</span>, not re-proved here</p>
+<p>According to the no-go note, for \(N\ge2000\) there are systems with \(N\) claims and \(N\) constraints, three arguments per constraint and three constraints per claim, with exactly one solution, in which \(D(x)\ge N/100\) for every claim \(x\). The note obtains them as random systems, and its argument rests on an expansion property of these systems that it asserts and does not prove.</p>
+</div>
+
+<p>So for \(c=k=3\), Fact 16 and Corollary 14 are about the same family of systems. Without opinions an interrogation needs at least \(N/100\) stated values. With opinions that are wrong with probability below \(\tfrac18\), a debate on the telling procedure needs at most \(\tfrac18\log_2N+1\) rounds.</p>
+
+<h2 id="sec5">5. The limit of local debates</h2>
+
+<p class="idea">The goal of this section is Theorem 18. It says the following.</p>
+<ul>
+<li><em>Setting and assumption.</em> As in Theorem 11, and the truth is chosen at random.</li>
+<li><em>Conclusion.</em> If \(\omega\) is above a threshold that depends on \(c\) and \(k\), then every debate whose judge reads only bits within distance \(T+1\) of \(x\) returns the true value of \(x\) with probability at most a number below 1. The number does not depend on \(T\) or on the cost of the debate.</li>
+<li><em>Why.</em> By Proposition 4 a debate returns a function of the bits that the judge can read. So it is enough to show that the bits near \(x\) do not contain enough information about \(x\), whatever is computed from them. The proof bounds, round by round, how much the bits behind a claim can say about it (Lemma 17), and shows that this stays away from certainty.</li>
+</ul>
+<p>The threshold is defined as follows.</p>
+
+<p>For \(0\lt y\le1\) let \(\phi(y)=\bigl(1-(1-y)^{k-1}\bigr)^{c-1}\), and define</p>
+\[ \varepsilon^*(c,k)=\min_{0\lt y\le1}\frac{y}{\phi(y)},\qquad \hat y\ \text{a point where the minimum is attained}. \]
+<p>The minimum exists because \(y/\phi(y)\to\infty\) as \(y\to0\) when \(c\ge3\). For \(c=k=3\): \(\phi(y)=y^2(2-y)^2\), \(\hat y=\tfrac23\), \(\varepsilon^*=\tfrac{27}{32}\).</p>
+
+<div class="env" id="l9">
+<p class="hd">Lemma 17 <span class="nm">(combining independent observations of one bit)</span> <span class="st ok">Proved</span></p>
+<p>Let \(s\) be uniform on \(\{0,1\}\), and let \(Y_1,Y_2\) be independent given \(s\). Put \(\theta_i=P(s=0\mid Y_i)-P(s=1\mid Y_i)\) and \(\theta=P(s=0\mid Y_1,Y_2)-P(s=1\mid Y_1,Y_2)\). Suppose each \(Y_i\) is <em>symmetric</em>: there is a bijection of its values that exchanges its distribution given \(s=0\) with that given \(s=1\). Then \((Y_1,Y_2)\) is symmetric, and</p>
+\[ 1-E[\theta^2]\ \ge\ \bigl(1-E[\theta_1^2]\bigr)\bigl(1-E[\theta_2^2]\bigr). \]
+<p>Moreover the best rule for guessing \(s\) from an observation with posterior difference \(\theta\) is right with probability \(\tfrac12+\tfrac12E|\theta|\le\tfrac12+\tfrac12\sqrt{E[\theta^2]}\).</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>Let \(\mu_i\) be the distribution of \(Y_i\). Then \(P(Y_i=y\mid s=0)=\mu_i(y)(1+\theta_i(y))\) and \(P(Y_i=y\mid s=1)=\mu_i(y)(1-\theta_i(y))\). So the pair \((y_1,y_2)\) has probability \(\mu_1(y_1)\mu_2(y_2)(1+\theta_1\theta_2)\), and \(\theta=(\theta_1+\theta_2)/(1+\theta_1\theta_2)\). Hence</p>
+\[ 1-\theta^2=\frac{(1-\theta_1^2)(1-\theta_2^2)}{(1+\theta_1\theta_2)^2},\qquad 1-E[\theta^2]=\sum_{y_1,y_2}\mu_1(y_1)\mu_2(y_2)\,\frac{(1-\theta_1^2)(1-\theta_2^2)}{1+\theta_1\theta_2}. \]
+<p>The bijection for \(Y_1\) preserves \(\mu_1\) and changes the sign of \(\theta_1\). Averaging the summand over \(y_1\) and its image replaces \(1/(1+\theta_1\theta_2)\) by \(1/(1-\theta_1^2\theta_2^2)\ge1\). So the sum is at least \(\sum\mu_1\mu_2(1-\theta_1^2)(1-\theta_2^2)\), which is the right-hand side. The product of the two bijections shows that the pair is symmetric. For the last statement, the best rule guesses the more likely value and is right with probability \(\tfrac12+\tfrac12|\theta|\) given the observation; then use \(E|\theta|\le\sqrt{E[\theta^2]}\). <span class="qed">∎</span></p>
+</details>
+
+<div class="env" id="t18">
+<p class="hd">Theorem 18 <span class="nm">(opinions that are too unreliable)</span> <span class="st ok">Proved</span></p>
+<p>Let \(\Phi\) be a \((c,k)\)-regular tree around \(x\) up to distance \(T+1\). Choose the truth uniformly among all assignments, give each constraint the bit that makes the truth satisfy it, and let the opinions be wrong independently with probability \(\omega\). Suppose</p>
+\[ (1-2\omega)^2\ \le\ 1-\varepsilon^*(c,k). \]
+<p>Then every debate that is local within distance \(T+1\) of \(x\) satisfies</p>
+\[ P(\text{the debate returns }\sigma_x)\ \le\ \tfrac12+\tfrac12\sqrt{\,1-\varepsilon^*(c,k)\,\bigl(1-(1-\hat y)^{k-1}\bigr)^{c}\,}\ \lt\ 1 , \]
+<p>whatever \(T\), the number of moves and the number of bits read are. The same bound holds for every rule that decides \(x\) from the bits of the part of the system within distance \(T+1\) of \(x\).</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>By Proposition 4 the value that the debate returns is a function of the bits of the part of the system within distance \(T+1\) of \(x\). So it suffices to bound the probability that a rule which decides \(x\) from these bits is right. Since this part has no cycle, its bits are the opinions about the claims at distance at most \(T+1\) and the bits of the constraints of the claims at distance at most \(T\). Put \(\alpha=(1-2\omega)^2\). The claims have independent uniform true values. For a claim \(u\) at distance \(T+1-t\) from \(x\) and the constraint \(a_u\) of \(u\) on the path to \(x\), let \(Y_u\) consist of the opinions and bits in the part of the tree behind \(u\) as seen from \(a_u\): the opinion \(o_u\), the bits of the other constraints of \(u\), and everything behind their other arguments. Let \(w_t\) be the largest value of \(E[\theta^2]\) for such an observation of \(\sigma_u\).</p>
+<p>The opinion alone has \(\theta=\pm(1-2\omega)\), so \(w_0=\alpha\), and it is symmetric. For a constraint \(b\ne a_u\) of \(u\) with other arguments \(v_1,\dots,v_{k-1}\) we have \(\sigma_u\equiv b_b+\sum\sigma_{v_i}\), and the observations \(Y_{v_i}\) are independent. So what \(b\) and the parts behind it say about \(\sigma_u\) has \(\theta=(-1)^{b_b}\prod_i\theta_{v_i}\), with \(E[\theta^2]=\prod_iE[\theta_{v_i}^2]\le w_{t-1}^{\,k-1}\). It is symmetric: changing \(b_b\) exchanges its distribution given \(\sigma_u=0\) with that given \(\sigma_u=1\). Given \(\sigma_u\), the opinion \(o_u\) and the \(c-1\) observations through the other constraints of \(u\) are independent. Lemma 17, applied \(c-1\) times, gives</p>
+\[ 1-w_t\ \ge\ (1-\alpha)\bigl(1-w_{t-1}^{\,k-1}\bigr)^{c-1}. \]
+<p>Let \(\psi(z)=1-(1-\alpha)(1-z^{k-1})^{c-1}\), an increasing function with \(\psi(z)\ge\alpha\), so that \(w_t\le \psi(w_{t-1})\). Put \(\hat z=1-\hat y\). The definition of \(\varepsilon^*\) says \(1-\hat z=\varepsilon^*(1-\hat z^{k-1})^{c-1}\). Since \(1-\alpha\ge\varepsilon^*\), this gives \(\psi(\hat z)\le\hat z\). So \(w_0=\alpha\le \psi(\hat z)\le\hat z\), and \(w_{t-1}\le\hat z\) implies \(w_t\le \psi(\hat z)\le\hat z\). Hence \(w_t\le\hat z\) for all \(t\). For \(x\) itself all \(c\) constraints count, so the whole observation has</p>
+\[ 1-E[\theta^2]\ \ge\ (1-\alpha)\bigl(1-\hat z^{\,k-1}\bigr)^{c}\ \ge\ \varepsilon^*\bigl(1-\hat z^{\,k-1}\bigr)^{c}, \]
+<p>and the last statement of Lemma 17 finishes the proof. <span class="qed">∎</span></p>
+</details>
+
+<div class="scroll">
+<table>
+<caption>Theorems 11 and 18 for some values of \(c\) and \(k\)</caption>
+<thead><tr><th>\((c,k)\)</th><th>\(\varepsilon^*(c,k)\)</th><th>Theorem 11: \(\lambda\lt1\) for \(\omega\) below</th><th>Theorem 18 applies for \(\omega\) at least</th><th>and bounds the probability by</th></tr></thead>
+<tbody>
+<tr><td>\((3,3)\)</td><td>0.8438</td><td>0.1250</td><td>0.3024</td><td>0.82</td></tr>
+<tr><td>\((3,4)\)</td><td>0.6474</td><td>0.0667</td><td>0.2031</td><td>0.90</td></tr>
+<tr><td>\((3,6)\)</td><td>0.4294</td><td>0.0286</td><td>0.1223</td><td>0.95</td></tr>
+<tr><td>\((4,3)\)</td><td>0.9042</td><td>0.1404</td><td>0.3453</td><td>0.75</td></tr>
+<tr><td>\((4,4)\)</td><td>0.7307</td><td>0.0879</td><td>0.2405</td><td>0.85</td></tr>
+<tr><td>\((5,5)\)</td><td>0.6467</td><td>0.0592</td><td>0.2028</td><td>0.86</td></tr>
+</tbody>
+</table>
+</div>
+
+
+<p>Between the third and the fourth column neither theorem applies. The telling procedure is not the best local procedure, so the third column is not a threshold.</p>
+
+<h2 id="sec6">6. Debates that are not local</h2>
+
+<p class="idea">The goal of this section is Proposition 20 with Corollary 21. They say the following.</p>
+<ul>
+<li><em>Setting.</em> The judge may read bits anywhere in its system. The constraints are correct and determine \(x\).</li>
+<li><em>Conclusion.</em> There are debates that return the true value of \(x\) without using the opinions. On the systems of the no-go note their cheapest cost is known up to a constant factor: a debate has cost at least \(\log_2M(x)\), which is about \(\log_2N\), and cost of that order suffices.</li>
+<li><em>The price.</em> The protocol of the cheap debate is built from the derivation of \(x\), which involves more than \(N/300\) constraints. A debate whose protocol does not depend on the system exists too, with about \(\log^2N\) rounds.</li>
+</ul>
+<p>So the opinions are not what makes a cheap debate possible. They are what makes a cheap <em>local</em> debate possible.</p>
+
+<div class="env def" id="d19">
+<p class="hd">Definition 19 <span class="nm">(derivation)</span></p>
+<p>A <em>derivation</em> of \(x\) is a set \(C\) of constraints such that \(x\) is an argument of an odd number of them and every other claim is an argument of an even number of them. Adding the constraints of \(C\) mod 2 then gives \(\sigma_x\equiv\sum_{a\in C}b_a\) for every solution \(\sigma\). The constraints of \(\Phi\) are <em>independent</em> if no non-empty set of them has every claim as an argument of an even number of its constraints. By linear algebra mod 2, every choice of bits then has a solution, a claim is forced exactly when it has a derivation, and the derivation is unique. We write \(M(x)\) for its number of constraints.</p>
+</div>
+
+<div class="env" id="p20">
+<p class="hd">Proposition 20 <span class="nm">(debates that read only the constraints)</span> <span class="st ok">Proved</span>; (b) from a <span class="st kn">Known</span> theorem on circuits, (c) <span class="st kn">Known</span></p>
+<p>Let \(\Phi\) have independent constraints, and let \(x\) be forced. Consider debates that return the forced value of \(x\) for every choice of the bits of the constraints.</p>
+<ol type="a">
+<li><em>A debate along the derivation.</em> For every \(r\ge2\) there is such a debate with at most \(\lceil\log_rM(x)\rceil+1\) moves, at most \(r\,2^{r-1}\) possibilities per move, and one bit read. Its protocol is built from the derivation of \(x\).</li>
+<li><em>No debate is much shorter.</em> Every such debate with at most \(d\ge1\) moves, at most \(K\ge2\) possibilities per move and at most \(q\) bits read satisfies
+\[ d\log_2K+q\ \ge\ \log_2M(x)\qquad\text{and}\qquad\max\{q,\ d\log_2K\}\ \ge\ c_1\,M(x)^{1/d}, \]
+where \(c_1\gt0\) is an absolute constant. The first inequality says that the cost is at least \(\log_2M(x)\).</li>
+<li><em>A protocol that does not depend on the system.</em> There is a constant \(C\) and, for all \(N\) and \(L\), a debate with at most \(C(\log_2(N+L))^2\) rounds and two stated values per round that is the same for all parity systems with \(N\) claims and \(L\) constraints, and that returns the forced value of every forced claim of every such system that has a solution. Its judge reads one bit, or one entry of the structure: whether a given claim is an argument of a given constraint.</li>
+</ol>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>By independence, the forced value of \(x\) is the sum mod 2 of the bits of its derivation, for every choice of bits.</p>
+<p>(a) Arrange the \(M(x)\) constraints of the derivation as the leaves of a tree of height \(h=\lceil\log_rM(x)\rceil\) in which every other node has at most \(r\) children. The value of a node is the sum mod 2 of the bits of the leaves at or below it, so the value of the root is the forced value of \(x\). The debater who maintains \(x=1\) holds that the root has the value 1, and begins. A debater who holds that a node has a certain value states a value for each of its children, with sum the value held for the node. The other debater then chooses a child, holds that its value is the opposite of the stated one, and in the same move states values for the children of that child. When a leaf has been chosen, the judge reads the bit of its constraint, and the debater who chose it wins exactly if the bit is the opposite of the stated value. A debater who holds a true value for a node wins: this debater states the true values of the children; whichever child the other chooses, the value then held for it is false, so the values stated for its children are not all true, and the first debater chooses a child with a false stated value. If the forced value of \(x\) is 0, the values stated in the first move are not all true, and the other debater chooses a child with a false stated value. A move chooses one of at most \(r\) children and states at most \(r\) values with a prescribed sum.</p>
+<p>(b) By Proposition 4 the returned value depends only on bits that are read at some end. There are at most \(K^d\) ends, and at each fewer than \(2^q\) bits can be read. Changing one bit of the derivation changes the forced value, so each of its \(M(x)\) bits is read at some end. Hence \(M(x)\le2^qK^d\). For the second inequality give the bits outside the derivation the value 0. By Proposition 8 the sum mod 2 of the \(M(x)\) bits of the derivation is computed by a circuit with \(d+1\) layers of gates: the \(d\) layers of the proposition, with fewer than \(K^d\) gates in all, and a bottom layer of gates with at most \(q\) inputs, since a function computed by reading at most \(q\) bits can be written both as "at least one of certain conditions on at most \(q\) bits holds" and as "all of certain such conditions hold", and one of the two forms merges with the layer above. Håstad's theorem says: there is a number \(n_0\) such that for \(n\gt n_0^{\,j}\) no circuit with \(j\) layers computes the sum mod 2 of \(n\) bits if its bottom gates have at most \(\tfrac1{10}n^{1/(j-1)}\) inputs and it has at most \(2^{n^{1/(j-1)}/10}\) gates above the bottom layer. With \(j=d+1\) and \(n=M(x)\) this gives \(q\gt\tfrac1{10}M(x)^{1/d}\) or \(d\log_2K\gt\tfrac1{10}M(x)^{1/d}\), provided \(M(x)\gt n_0^{\,d+1}\). If \(M(x)\le n_0^{\,d+1}\), then \(M(x)^{1/d}\le n_0^{\,2}\), while \(d\log_2K\ge1\). So the inequality holds with \(c_1\) the smaller of \(\tfrac1{10}\) and \(n_0^{-2}\).</p>
+<p>(c) The forced value of \(x\) is 1 exactly when the system with the added constraint "\(x=1\)" has a solution. Whether a system of equations mod 2 has a solution is decided by a procedure with two inputs per step, of depth at most a constant times the square of the logarithm of its size, that reads the entries and bits of the system (Mulmuley; Buntrock, Damm, Hertrampf and Meinel; cited through later papers). Theorem 7 gives the debate. <span class="qed">∎</span></p>
+</details>
+
+<div class="env" id="c21">
+<p class="hd">Corollary 21 <span class="nm">(the systems of the no-go note)</span> <span class="st ok">Proved</span> given the property that the note asserts</p>
+<p>In the systems of Fact 16 the constraints are independent and \(M(x)\gt N/300\) for every claim \(x\). Let every move be chosen among at most \(N^{A}\) possibilities, for a fixed \(A\), and let the judge read at most \((\log_2N)^2\) bits. Then a debate as in Proposition 20 needs at least</p>
+\[ \bigl(1-o(1)\bigr)\,\frac{\ln N}{2\ln\ln N} \]
+<p>moves, and by (a) with \(r=\lceil\log_2N\rceil\) about \(\ln N/\ln\ln N\) moves suffice.</p>
+</div>
+<details class="proof"><summary>Proof</summary>
+<p>A system with \(N\) claims, \(N\) constraints and exactly one solution has independent constraints. The property asserted in the note implies that \(x\) has no derivation with \(N/300\) or fewer constraints. By Proposition 20(b), \(\max\{(\log_2N)^2,\ A\,d\log_2N\}\ge c_1\,(N/300)^{1/d}\). Let \(\delta\gt0\). For \(d\le(1-\delta)\ln N/(2\ln\ln N)\) the right side is at least a constant times \((\ln N)^{2/(1-\delta)}\), and the left side is at most a constant times \((\ln N)^2\). So the inequality fails for large \(N\). <span class="qed">∎</span></p>
+</details>
+
+<p>The four debates of this note differ in what the protocol has to contain and in what the judge reads.</p>
+
+<div class="scroll">
+<table>
+<caption>The debates of this note, on the systems of Fact 16 with \(N\) claims</caption>
+<thead><tr><th>Debate</th><th>What the protocol is built from</th><th>What the judge reads</th><th>Cost to the judge</th><th>Opinions</th></tr></thead>
+<tbody>
+<tr><td>interrogation (Definition 15)</td><td>nothing</td><td>the constraints all of whose arguments have stated values</td><td>at least \(N/100\) stated values (Fact 16)</td><td>none</td></tr>
+<tr><td>stating a value for every claim (after Definition 3)</td><td>nothing</td><td>one bit of a constraint, anywhere in the system</td><td>two moves, but more than \(N\) bits heard</td><td>not used</td></tr>
+<tr><td>on the telling procedure (Theorem 11)</td><td>the part of the system within distance \(\tfrac18\log_2N\) of \(x\)</td><td>at most 4 bits, of one claim near \(x\) and its constraints</td><td>at most \(\tfrac18\log_2N+1\) rounds; cost at most a constant times \(\log_2N\)</td><td>needed, wrong with probability below \(\tfrac18\); every local debate fails from \(0.3024\) on (Theorem 18)</td></tr>
+<tr><td>along the derivation (Proposition 20(a))</td><td>the derivation of \(x\), which has more than \(N/300\) constraints</td><td>one bit of a constraint, anywhere in the system</td><td>cost between \(\log_2(N/300)\) and about \(2\log_2N\). With polynomially many possibilities per move: about \(\ln N/\ln\ln N\) moves, and at least half as many (Corollary 21)</td><td>not used</td></tr>
+<tr><td>independent of the system (Proposition 20(c))</td><td>nothing but \(N\)</td><td>one bit or one entry of the structure</td><td>at most \(C(\log_2N)^2\) rounds; cost at most a constant times \((\log_2N)^2\)</td><td>not used</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="env plain" id="q22">
+<p class="hd">Question 22 <span class="st op">Open</span></p>
+<ol type="a">
+<li>Is there a debate whose protocol does not depend on the system, as in Proposition 20(c), with a number of moves proportional to \(\log N\) and polynomially many possibilities per move? A negative answer would be a lower bound on the depth of circuits for solving sparse linear equations mod 2, of a kind that is not known for any explicit function.</li>
+<li>When the opinions are too unreliable for local debates (Theorem 18), do they help a debate that is not local and has fewer than \(\ln N/(2\ln\ln N)\) moves?</li>
+</ol>
+</div>
+
+<h2 id="sec7">7. Remarks</h2>
+
+<div class="env plain" id="r23">
+<p class="hd">Remark 23 <span class="nm">(where the hypotheses of Theorem 11 are used)</span></p>
+<ul>
+<li>\(c\ge3\) is used in the step \(p_{t-1}^{\,c-1}\le\omega^{c-2}p_{t-1}\). For \(c=2\) the definition of \(\lambda\) gives \(\lambda\ge k-1\), and the theorem says nothing.</li>
+<li>The absence of cycles is used once in each of Theorems 11 and 18, for independence.</li>
+<li>Theorem 11 does not use any expansion property of the system, the number of its solutions, or the number of its constraints.</li>
+</ul>
+</div>
+
+<div class="env plain" id="r24">
+<p class="hd">Remark 24 <span class="nm">(what is known, and what has not been checked)</span></p>
+<ul>
+<li>The telling procedure and the recursion for \(p_t\) are Gallager's decoding of low-density parity-check codes (R. G. Gallager, <em>Low-Density Parity-Check Codes</em>, 1963; cited from memory). The threshold \(\varepsilon^*(c,k)\) is the threshold of iterative decoding on the erasure channel for the same codes (Luby, Mitzenmacher, Shokrollahi and Spielman; Richardson and Urbanke; cited from memory).</li>
+<li>Proposition 20(b) is an application of Håstad's theorem on circuits of bounded depth for parity (J. Håstad, 1986), whose statement was taken from a secondary source.</li>
+<li>What this note adds is the translation: Section 2, and with it the reading of Theorems 11 and 18 and of Proposition 20 as statements about debates.</li>
+<li>Not checked: Fact 13 is cited from memory. Fact 16 is taken from the no-go note (A. Heckett; read in an earlier session). The bound of Theorem 11(b) was compared with a simulation on trees for five choices of \((c,k,\omega,T)\) and held in each. No second person has read the proofs. No search of the literature on debate was made for an earlier statement of Corollary 14.</li>
+</ul>
+</div>
+
+<div class="env plain" id="r25">
+<p class="hd">Remark 25* <span class="nm">(on the choice of definitions)</span></p>
+<p>The definitions marked with an asterisk carry the theorems, but they have weaknesses.</p>
+<ol>
+<li><em>Several are standard objects under other names.</em>
+<ul>
+<li>A procedure (Definition 5) is a Boolean circuit with bounded fan-in: steps are gates, the number of inputs of a step is the fan-in, and depth is depth. Section 2 is the known relation between alternating choices and circuit depth.</li>
+<li>A system with opinions (Definition 2) is a low-density parity-check code together with a word received through a noisy channel: the opinions are the channel outputs, and the truth is the codeword.</li>
+<li>A regular tree around \(x\) (Definition 9) is what is called a locally tree-like regular graph.</li>
+<li>The number \(q\) of bits read by the judge (Definition 3) is query complexity: the judge is an algorithm with query access to a long input.</li>
+</ul></li>
+<li><em>The cost leaves two things out.</em> The structure of \(\Phi\) is free while the bits are charged for, and the decision rule may be any function, with no bound on how hard it is to compute. In the debates of this note the decision rule is the recomputation of one small step.</li>
+<li><em>The judge holds its whole system but reads only a few bits of it.</em> This is a model with query access. In the literature on debate the same idea appears as a judge with access to an oracle for human judgement, where the cost is the number of calls (Brown-Cohen, Irving and Piliouras on doubly-efficient debate; cited from memory, and not checked for how a faulty oracle is treated). In those terms the opinions are oracle answers that are sometimes wrong.</li>
+</ol>
+<p>A further revision would use the standard names, and would charge for the structure as Proposition 20(c) does.</p>
+</div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+if (window.renderMathInElement) {
+  renderMathInElement(document.body, {delimiters: [{left: "\\[", right: "\\]", display: true},{left: "\\(", right: "\\)", display: false}], throwOnError: false});
+}
+(function () {
+  var proofs = document.querySelectorAll('details.proof');
+  function setProofs(open) { for (var i = 0; i < proofs.length; i++) { proofs[i].open = open; } }
+  document.getElementById('proofs-open').addEventListener('click', function () { setProofs(true); });
+  document.getElementById('proofs-close').addEventListener('click', function () { setProofs(false); });
+  var heads = Array.prototype.slice.call(document.querySelectorAll('main > h2'));
+  function setSection(h2, open) {
+    h2._body.hidden = !open;
+    h2._btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    h2._btn.textContent = open ? '▾' : '▸';
+  }
+  heads.forEach(function (h2) {
+    var body = document.createElement('div');
+    body.className = 'sec-body';
+    var n = h2.nextSibling;
+    while (n && !(n.nodeType === 1 && n.tagName === 'H2')) { var next = n.nextSibling; body.appendChild(n); n = next; }
+    h2.parentNode.insertBefore(body, h2.nextSibling);
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'sec-toggle';
+    btn.setAttribute('aria-label', 'Collapse or expand this section');
+    h2.insertBefore(btn, h2.firstChild);
+    h2.classList.add('sec-head');
+    h2._body = body; h2._btn = btn;
+    setSection(h2, true);
+    h2.addEventListener('click', function () { setSection(h2, h2._body.hidden); });
+  });
+  function setAll(open) { heads.forEach(function (h2) { setSection(h2, open); }); }
+  document.getElementById('secs-close').addEventListener('click', function () { setAll(false); });
+  document.getElementById('secs-open').addEventListener('click', function () { setAll(true); });
+  function reveal(id) {
+    var el = id && document.getElementById(id);
+    if (!el) { return; }
+    if (el.tagName === 'H2' && el._body) { setSection(el, true); }
+    for (var p = el.parentElement; p; p = p.parentElement) {
+      if (p.className === 'sec-body' && p.previousElementSibling) { setSection(p.previousElementSibling, true); }
+      if (p.tagName === 'DETAILS') { p.open = true; }
+    }
+    el.scrollIntoView();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (a) { e.preventDefault(); reveal(a.getAttribute('href').slice(1)); }
+  });
+  window.addEventListener('beforeprint', function () { setAll(true); setProofs(true); });
+})();
+</script>
+</body>
+</html>
