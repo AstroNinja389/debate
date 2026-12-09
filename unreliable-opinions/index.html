@@ -453,23 +453,54 @@ where \(c_1\gt0\) is an absolute constant. The first inequality says that the co
 <p>A system with \(N\) claims, \(N\) constraints and exactly one solution has independent constraints. The property asserted in the note implies that \(x\) has no derivation with \(N/300\) or fewer constraints. By Proposition 20(b), \(\max\{(\log_2N)^2,\ A\,d\log_2N\}\ge c_1\,(N/300)^{1/d}\). Let \(\delta\gt0\). For \(d\le(1-\delta)\ln N/(2\ln\ln N)\) the right side is at least a constant times \((\ln N)^{2/(1-\delta)}\), and the left side is at most a constant times \((\ln N)^2\). So the inequality fails for large \(N\). <span class="qed">∎</span></p>
 </details>
 
-<p>The four debates of this note differ in what the protocol has to contain and in what the judge reads.</p>
+<p><strong>The whole note in one picture.</strong> The picture is for the systems of the no-go note: \(N\) claims, three claims per constraint, three constraints per claim. The horizontal axis is \(\omega\), the probability that an opinion is wrong. Each row is a kind of debate, and says how much it costs the judge and where it works.</p>
+<figure>
+<svg viewBox="0 0 730 330" role="img" aria-label="Three kinds of debate against the probability that an opinion is wrong" style="width:100%;height:auto">
+  <text x="150" y="20" style="font-weight:600">Probability ω that an opinion is wrong</text>
+  <line x1="150" y1="34" x2="710" y2="34" stroke="var(--muted)"/>
+  <g style="font-size:12px">
+  <line x1="150" y1="29" x2="150" y2="39" stroke="var(--muted)"/><text x="150" y="52" text-anchor="middle">0</text>
+  <line x1="290" y1="29" x2="290" y2="39" stroke="var(--muted)"/><text x="290" y="52" text-anchor="middle">1/8</text>
+  <line x1="489" y1="29" x2="489" y2="39" stroke="var(--muted)"/><text x="489" y="52" text-anchor="middle">0.3024</text>
+  <line x1="710" y1="29" x2="710" y2="39" stroke="var(--muted)"/><text x="710" y="52" text-anchor="middle">1/2</text>
+  </g>
 
-<div class="scroll">
-<table>
-<caption>The debates of this note, on the systems of Fact 16 with \(N\) claims</caption>
-<thead><tr><th>Debate</th><th>What the protocol is built from</th><th>What the judge reads</th><th>Cost to the judge</th><th>Opinions</th></tr></thead>
-<tbody>
-<tr><td>interrogation (Definition 15)</td><td>nothing</td><td>the constraints all of whose arguments have stated values</td><td>at least \(N/100\) stated values (Fact 16)</td><td>none</td></tr>
-<tr><td>stating a value for every claim (after Definition 3)</td><td>nothing</td><td>one bit of a constraint, anywhere in the system</td><td>two moves, but more than \(N\) bits heard</td><td>not used</td></tr>
-<tr><td>on the telling procedure (Theorem 11)</td><td>the part of the system within distance \(\tfrac18\log_2N\) of \(x\)</td><td>at most 4 bits, of one claim near \(x\) and its constraints</td><td>at most \(\tfrac18\log_2N+1\) rounds; cost at most a constant times \(\log_2N\)</td><td>needed, wrong with probability below \(\tfrac18\); every local debate fails from \(0.3024\) on (Theorem 18)</td></tr>
-<tr><td>along the derivation (Proposition 20(a))</td><td>the derivation of \(x\), which has more than \(N/300\) constraints</td><td>one bit of a constraint, anywhere in the system</td><td>cost between \(\log_2(N/300)\) and about \(2\log_2N\). With polynomially many possibilities per move: about \(\ln N/\ln\ln N\) moves, and at least half as many (Corollary 21)</td><td>not used</td></tr>
-<tr><td>independent of the system (Proposition 20(c))</td><td>nothing but \(N\)</td><td>one bit or one entry of the structure</td><td>at most \(C(\log_2N)^2\) rounds; cost at most a constant times \((\log_2N)^2\)</td><td>not used</td></tr>
-</tbody>
-</table>
-</div>
+  <text x="0" y="86" style="font-weight:600">Local debate</text>
+  <text x="0" y="103" style="font-size:12px;fill:var(--muted)">judge reads only</text>
+  <text x="0" y="118" style="font-size:12px;fill:var(--muted)">bits near x</text>
+  <rect x="150" y="68" width="140" height="58" fill="var(--ok-bg)" stroke="var(--ok)"/>
+  <text x="220" y="88" text-anchor="middle" style="font-size:12px">works</text>
+  <text x="220" y="104" text-anchor="middle" style="font-size:12px">cost about log N</text>
+  <text x="220" y="120" text-anchor="middle" style="font-size:12px;fill:var(--muted)">Theorem 11</text>
+  <rect x="290" y="68" width="199" height="58" fill="var(--sk-bg)" stroke="var(--sk)"/>
+  <text x="389" y="96" text-anchor="middle" style="font-size:12px">not settled</text>
+  <text x="389" y="112" text-anchor="middle" style="font-size:12px;fill:var(--muted)">by this note</text>
+  <rect x="489" y="68" width="221" height="58" fill="var(--op-bg)" stroke="var(--op)"/>
+  <text x="599" y="88" text-anchor="middle" style="font-size:12px">fails,</text>
+  <text x="599" y="104" text-anchor="middle" style="font-size:12px">whatever the cost</text>
+  <text x="599" y="120" text-anchor="middle" style="font-size:12px;fill:var(--muted)">Theorem 18</text>
 
-<div class="env plain" id="q22">
+  <text x="0" y="166" style="font-weight:600">Debate that is</text>
+  <text x="0" y="182" style="font-weight:600">not local</text>
+  <text x="0" y="199" style="font-size:12px;fill:var(--muted)">judge may read</text>
+  <text x="0" y="214" style="font-size:12px;fill:var(--muted)">bits anywhere</text>
+  <rect x="150" y="148" width="560" height="74" fill="var(--ok-bg)" stroke="var(--ok)"/>
+  <text x="430" y="168" text-anchor="middle" style="font-size:12px">works for every ω: the opinions are not used</text>
+  <text x="430" y="186" text-anchor="middle" style="font-size:12px">cost about 2 log N, if the rules contain the derivation of x (more than N/300 constraints)</text>
+  <text x="430" y="202" text-anchor="middle" style="font-size:12px">about log²N rounds, if the rules do not depend on the system</text>
+  <text x="430" y="217" text-anchor="middle" style="font-size:12px;fill:var(--muted)">Proposition 20</text>
+
+  <text x="0" y="262" style="font-weight:600">Interrogation</text>
+  <text x="0" y="279" style="font-size:12px;fill:var(--muted)">values of claims</text>
+  <text x="0" y="294" style="font-size:12px;fill:var(--muted)">are stated</text>
+  <rect x="150" y="244" width="560" height="58" fill="var(--op-bg)" stroke="var(--op)"/>
+  <text x="430" y="266" text-anchor="middle" style="font-size:12px">no opinions: at least N/100 stated values</text>
+  <text x="430" y="284" text-anchor="middle" style="font-size:12px;fill:var(--muted)">the no-go note, Fact 16</text>
+</svg>
+<figcaption>How to read it. The top row is the subject of this note: a local debate works when the opinions are reliable enough and fails when they are too unreliable. The middle row shows that the opinions are not needed if the judge may look anywhere, at the price of rules that contain a derivation of \(x\) or of a longer debate. The bottom row is the starting point, the no-go note. Between \(\tfrac18\) and \(0.3024\) neither theorem applies; the true threshold for local debates lies in that range.</figcaption>
+</figure>
+
+<div class="env plain" id="q22" hidden>
 <p class="hd">Question 22 <span class="st op">Open</span></p>
 <ol type="a">
 <li>Is there a debate whose protocol does not depend on the system, as in Proposition 20(c), with a number of moves proportional to \(\log N\) and polynomially many possibilities per move? A negative answer would be a lower bound on the depth of circuits for solving sparse linear equations mod 2, of a kind that is not known for any explicit function.</li>
