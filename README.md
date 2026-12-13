@@ -1,6 +1,13 @@
 # debate
 
-Notes on debate before a judge who knows a system of parity constraints.
+Research notes on debate, logical constraints and errors in a judge's opinions.
+
+- [Which constraints make debate reliable?](https://astroninja389.github.io/debate/debate-constraints/)
+  Draft of 13 December 2026. This companion to the parity note studies Boolean
+  relations on trees and compares public, private and partially predictable
+  opinions. Section 2 includes an interactive three-child example. The proofs
+  have not been independently reviewed. Run the finite checks from the repository
+  root with `node debate-constraints/checks.mjs`. They use only Node's standard library.
 
 - `unreliable-opinions/index.html`: "Debate before a judge with unreliable opinions".
   A self-contained note (open the file in a browser; formulas need an internet
