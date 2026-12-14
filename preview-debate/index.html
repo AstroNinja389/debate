@@ -16,12 +16,28 @@
 </header>
 
 <p>On XOR trees, two opposing provers can achieve error δ at cost Θ(log(1/δ)) in a regime where a single prover’s error is bounded away from zero at every budget. For affine constraints we give an exact criterion for reliable debate.</p>
+<div class="terms">
+<details><summary>XOR tree</summary>
+<p>Each vertex holds a 0 or a 1. XOR (exclusive OR, written ⊕) makes the parent 1 exactly when an odd number of its children are 1. For example, 1 ⊕ 1 ⊕ 0 = 0, while 1 ⊕ 1 ⊕ 1 = 1.</p>
+</details>
+<details><summary>Affine constraint</summary>
+<p>Here, each equation says whether a group of bits must contain an even or an odd number of 1s. For example, x ⊕ a ⊕ b = 1 allows either one or three 1s.</p>
+</details>
+</div>
 
 <h2 id="model">Model</h2>
 <p>Let X be a Boolean assignment on a complete rooted tree. The same public constraint relates each parent to its children. Each legal child tuple determines the parent, both parent values occur and leaves are free. The judge holds noisy opinions Y. Both debaters know X and share a preview Z of Y.</p>
 <div class="eq">Y = X ⊕ N, &emsp; Z = Y ⊕ W,<br>N ∼ Bernoulli(p), &emsp; W ∼ Bernoulli(η).</div>
 <p>The flips are independent across vertices and stages, with known 0 &lt; p &lt; ½ and 0 &lt; η ≤ ½. The debaters defend opposite root values and alternate public messages. Either may lie. Only after the transcript closes does the judge query Y, possibly adaptively, and select a winner.</p>
 <p>For every legal X, the side defending the true root value must have a strategy winning with probability at least 1 − δ against every opponent, averaging over N and W. Cost counts transcript bits and judge queries. Computation is unrestricted. We allow arbitrarily deep finite trees. <a href="proofs.html#cost">Formal definitions</a></p>
+<div class="terms">
+<details><summary>Opinion and preview</summary>
+<p>The judge’s bit Y differs from the truth X with probability p. The preview Z differs from Y with probability η. At η = ½, the preview tells the debaters nothing about the judge’s mistakes.</p>
+</details>
+<details><summary>Logarithmic cost</summary>
+<p>δ is the target error. Θ(log(1/δ)) means the minimum cost grows in proportion to the number of digits of accuracy, up to constant factors. Going from 1% error to 0.01% doubles that scale.</p>
+</details>
+</div>
 
 <h2 id="alone">1. Separation from a single prover</h2>
 <p>Let each parent be the XOR of its b children, b ≥ 2. A single prover has the same information as either debater and tries to establish root 1. Its error is the larger of the worst-case probabilities of rejecting an honest proof and accepting a false claim.</p>
@@ -32,6 +48,14 @@
 <p>At the root and each subsequent dispute, both sides report a preview bit and child values consistent with their claim. Follow a child on which they disagree. Each report (x, z) implies a prediction P(Y = 1 | X = x, Z = z). After a fixed number of steps, the judge reads the disputed bits and awards the debate to the side assigning higher likelihood to the observed sequence.</p>
 <p>When η ≠ p, opposing claims always predict different distributions for Y. Any disputed path suffices. When η = p, the reports (0, 1) and (1, 0) both predict a fair coin. At such a vertex, the opponent can match the honest prediction. We call it <i>erased</i>.</p>
 <p>At equality, give each side control of one path. The honest player chooses disputed children to maximize the number of informative checks it can guarantee. The judge scores both paths together, counting each vertex once. Conditional on X and Z, the observations remain independent because neither side receives feedback. Adding the opponent’s path cannot worsen the likelihood bound. <a href="proofs.html#score">Scoring argument</a></p>
+<div class="terms">
+<details><summary>Likelihood</summary>
+<p>The probability a side’s reports assign to the answers the judge sees. If it predicts a 70% chance of 1 at each of two independent checks, the sequence 1, 0 has likelihood 0.7 × 0.3 = 0.21.</p>
+</details>
+<details><summary>Erased vertex</summary>
+<p>When η = p and the preview disagrees with the truth, either step could have introduced the error with equal probability. The judge still sees a bit, but both sides can predict it will be 1 with probability ½.</p>
+</details>
+</div>
 
 <h2 id="results">3. Which constraints permit reliable debate?</h2>
 <p>Suppose the local constraint is a system of parity equations and η = p. Mark children independently with probability z. Let f(z) be the probability that flipping some subset of the marked children can reverse the parent while preserving the equations. Let r = 2p(1−p) be the erasure probability.</p>
@@ -40,6 +64,9 @@
 <div class="eq">r f(z) &lt; z &emsp; for every 0 &lt; z ≤ 1.</div>
 <p>Otherwise every protocol has error at least half the largest solution of r f(z) = z. <a href="proofs.html#results">Proof</a></p>
 </div>
+<details><summary>Fixed point</summary>
+<p>A fixed point is a value z that satisfies r f(z) = z. Here z is the probability that a subtree can hide a change to its root. Adding a level changes that probability to r f(z). A positive fixed point means the chance of hiding a change can persist at any depth.</p>
+</details>
 <p>If the criterion fails, there is a positive probability that flipping truth and preview together on a set of erased vertices reverses the root and preserves both the constraints and the distribution of judge observations. For b-child XOR this requires an erased path, so f(z) = 1−(1−z)<sup>b</sup> and reliable debate is possible exactly when br ≤ 1.</p>
 
 <h3 id="example">Example</h3>
@@ -48,6 +75,14 @@
 <h2 id="window">4. Cost near the threshold</h2>
 <p>Suppose η = p and the criterion in Theorem 2 holds. If r f′(0) &lt; 1, cost is Θ(log(1/δ)) and the honest strategy needs only fixed lookahead. If r f′(0) = 1, total cost rises to exp((1/δ)<sup>Θ(1)</sup>) even though Θ(log(1/δ)) judge queries suffice. The expense is in locating informative checks. <a href="proofs.html#critical">Proof</a></p>
 <p>Now fix p such that r f(z) &gt; z somewhere at η = p. For nearby η ≠ p, both optimal total cost and the required number of queries scale as Θ(log(1/δ)/(η−p)²). <a href="proofs.html#window">Uniform bounds</a></p>
+<div class="terms">
+<details><summary>What f′(0) counts</summary>
+<p>It counts the children whose bit can change on its own when the parent flips. For XOR, any one child works, so f′(0) = b. If at least two children must change, f′(0) = 0.</p>
+</details>
+<details><summary>Fixed lookahead</summary>
+<p>To choose the next disputed child, the honest debater examines at most L levels below the current vertex. L can depend on the constraint and noise rates but stays fixed as the target error decreases.</p>
+</details>
+</div>
 
 <footer id="limits">
 <p>The comparison isolates the value of an informed opponent. Whether alternating turns improve on simultaneous reports remains open here.</p>
