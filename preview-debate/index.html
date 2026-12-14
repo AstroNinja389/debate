@@ -3,288 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>When does a second debater help? · Notes on debate</title>
-<meta name="description" content="A worked example and proofs of when two informed debaters can help a fallible judge, how to select checks, and when no protocol can succeed.">
+<title>Debate with a partially predictable judge</title>
+<meta name="description" content="A separation between single-prover verification and debate on XOR trees, and a criterion for reliable debate under affine constraints.">
 <link rel="stylesheet" href="../notes.css">
-<script src="article.js" defer></script>
 </head>
 <body>
 <main id="top">
 <header>
-<div class="mast"><a href="../">← Notes on debate</a><span>Research draft · 13 December 2026</span></div>
-<h1>When does a second debater help?</h1>
-<p class="lead">Suppose a judge gets one fact in four wrong. Can two experts who disagree help the judge reach a conclusion that no single expert could establish?</p>
-<p>Yes, in the example below. With one expert, the judge’s worst-case error is at least <strong>6.25%</strong>, even after checking every fact. With two opposing experts, the judge can get the error below <strong>one in a million</strong> by checking 1,341 disputed facts.</p>
-<p>The second expert knows where the first expert’s account departs from the truth. That helps the judge decide <em>which facts to check</em>. The catch is that both experts may also know where the judge is likely to make mistakes.</p>
-<p class="meta">These are mathematical bounds for a specific model. They have not been independently reviewed or tested on human judges or AI systems.</p>
+<nav><a href="../">Notes on debate</a><a href="proofs.html">Proofs and references</a></nav>
+<h1>Debate with a partially predictable judge</h1>
+<p class="date">Draft · 14 December 2026 · Awaiting independent review</p>
 </header>
-<nav aria-label="Contents">
-<a href="#example">Example</a><a href="#model">Rules</a><a href="#protocol">Protocol</a><a href="#alone">One expert</a><a href="#results">General result</a><a href="#window">Near the threshold</a><a href="#limits">Limits</a>
-</nav>
-<button id="proofs" hidden type="button">Open all proofs</button>
 
-<h2 id="example">1. The same judge, three different outcomes</h2>
-<p>Imagine a tree of true or false claims. Each claim above the leaves has three children. The parent is true exactly when an odd number of its children are true. This is the <b>XOR rule</b>. Write 1 for true and 0 for false.</p>
-<p>The experts agree on the rule and know every true value. Alice argues that the claim at the top is true. Bob argues that it is false. The judge has a fallible opinion about each claim. Before speaking, both experts see the same imperfect prediction of each opinion. We call this prediction a <b>preview</b>.</p>
-<p>Keep the judge’s accuracy at 75%. Change only how often the preview matches the judge’s opinion.</p>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Preview accuracy</th><th scope="col">What two opposing experts can achieve</th></tr></thead>
-<tbody>
-<tr><th scope="row">70%</th><td>1,755 checks suffice for error below one in a million.</td></tr>
-<tr><th scope="row">75%</th><td>Every protocol has worst-case error of at least 5.78%, at any depth.</td></tr>
-<tr><th scope="row">80%</th><td>1,341 checks suffice for error below one in a million.</td></tr>
-</tbody></table></div>
-<p class="meta">The first and last rows give sufficient path lengths on trees at least that deep. The middle row gives a lower bound. The single-expert lower bound of 6.25% holds in all three rows.</p>
+<p>On XOR trees, two opposing provers can achieve error δ at cost Θ(log(1/δ)) in a regime where a single prover’s error is bounded away from zero at every budget. For affine constraints we give an exact criterion for reliable debate.</p>
 
-<h3>Why does 75% cause trouble?</h3>
-<p>Consider a claim that Alice defends as true and Bob defends as false. Alice says the preview was 0. Bob says it was 1. The judge cannot see the preview. Each account says the preview and truth disagree, so at least one of the two steps below went wrong.</p>
-<div class="box">
-<div class="eyebrow">One disputed claim</div>
-<p><b>Truth → judge’s opinion → shared preview</b></p>
-<p>At 75% accuracy for both steps, a mistake by the judge followed by an accurate preview has probability ¼ × ¾. A correct opinion followed by a mistaken preview has probability ¾ × ¼. Given a disagreement, the two explanations are equally likely.</p>
-<p>So Alice and Bob both predict a <b>50% chance</b> that the judge’s opinion is 1. Checking this claim gives the judge no way to tell these accounts apart.</p>
+<h2 id="model">Model</h2>
+<p>Let X be a Boolean assignment on a complete rooted tree. The same public constraint relates each parent to its children. Each legal child tuple determines the parent, both parent values occur and leaves are free. The judge holds noisy opinions Y. Both debaters know X and share a preview Z of Y.</p>
+<div class="eq">Y = X ⊕ N, &emsp; Z = Y ⊕ W,<br>N ∼ Bernoulli(p), &emsp; W ∼ Bernoulli(η).</div>
+<p>The flips are independent across vertices and stages, with known 0 &lt; p &lt; ½ and 0 &lt; η ≤ ½. The debaters defend opposite root values and alternate public messages. Either may lie. Only after the transcript closes does the judge query Y, possibly adaptively, and select a winner.</p>
+<p>For every legal X, the side defending the true root value must have a strategy winning with probability at least 1 − δ against every opponent, averaging over N and W. Cost counts transcript bits and judge queries. Computation is unrestricted. We allow arbitrarily deep finite trees. <a href="proofs.html#cost">Formal definitions</a></p>
+
+<h2 id="alone">1. Separation from a single prover</h2>
+<p>Let each parent be the XOR of its b children, b ≥ 2. A single prover has the same information as either debater and tries to establish root 1. Its error is the larger of the worst-case probabilities of rejecting an honest proof and accepting a false claim.</p>
+<p class="statement"><b>Theorem 1.</b> If (1−2p) ln((1−p)/p) &lt; ln b, every single-prover protocol has a positive worst-case error floor, even if the judge reads all of Y. For fixed η ≠ p, optimal debate cost is Θ(log(1/δ)). <a href="proofs.html#alone">Proof</a></p>
+<p>Flipping a root-to-leaf path reverses the root and preserves every XOR constraint. A dishonest prover can defend the same assignment whichever path changed. The judge then faces a statistical test over exponentially many possible paths. An informed opponent can identify a disputed child at each step, exposing a path along which the two accounts disagree.</p>
+
+<h2 id="protocol">2. The protocol</h2>
+<p>At the root and each subsequent dispute, both sides report a preview bit and child values consistent with their claim. Follow a child on which they disagree. Each report (x, z) implies a prediction P(Y = 1 | X = x, Z = z). After a fixed number of steps, the judge reads the disputed bits and awards the debate to the side assigning higher likelihood to the observed sequence.</p>
+<p>When η ≠ p, opposing claims always predict different distributions for Y. Any disputed path suffices. When η = p, the reports (0, 1) and (1, 0) both predict a fair coin. At such a vertex, the opponent can match the honest prediction. We call it <i>erased</i>.</p>
+<p>At equality, give each side control of one path. The honest player chooses disputed children to maximize the number of informative checks it can guarantee. The judge scores both paths together, counting each vertex once. Conditional on X and Z, the observations remain independent because neither side receives feedback. Adding the opponent’s path cannot worsen the likelihood bound. <a href="proofs.html#score">Scoring argument</a></p>
+
+<h2 id="results">3. Which constraints permit reliable debate?</h2>
+<p>Suppose the local constraint is a system of parity equations and η = p. Mark children independently with probability z. Let f(z) be the probability that flipping some subset of the marked children can reverse the parent while preserving the equations. Let r = 2p(1−p) be the erasure probability.</p>
+<div id="lower" class="statement">
+<p><b>Theorem 2.</b> Arbitrarily small error is achievable exactly when</p>
+<div class="eq">r f(z) &lt; z &emsp; for every 0 &lt; z ≤ 1.</div>
+<p>Otherwise every protocol has error at least half the largest solution of r f(z) = z. <a href="proofs.html#results">Proof</a></p>
 </div>
-<p>At 80% preview accuracy, Alice’s account gives a probability of 3/7 and Bob’s gives 4/7. The side defending 1 now predicts <em>fewer</em> positive answers. A simple vote can favor the wrong side, but the judge can still compare the two predictions.</p>
-<figure class="lab" id="experiment" hidden aria-labelledby="lab-title">
-<figcaption id="lab-title">Two accounts of the same claim · Judge accuracy fixed at 75%</figcaption>
-<div class="controls"><label for="accuracy">Preview accuracy</label><output id="pct" for="accuracy">75%</output></div>
-<input type="range" min="55" max="95" step="1" value="75" id="accuracy">
-<div class="scale"><span>55%</span><span>75%</span><span>95%</span></div>
-<p>Chance that the judge’s opinion is 1</p>
-<div class="row"><div class="controls"><span>Alice · true, preview 0</span><output id="alice" for="accuracy">50%</output></div><div class="track"><div class="bar" id="abar"></div></div></div>
-<div class="row"><div class="controls"><span>Bob · false, preview 1</span><output id="bob" for="accuracy">50%</output></div><div class="track"><div class="bar second" id="bbar"></div></div></div>
-<div class="result" aria-live="polite" id="explanation"></div>
-</figure>
-<p>One uninformative check would be harmless. The problem is that on a tree these checks can form an entire path. Flipping every truth on that path reverses the top claim while preserving the XOR rule. When the two accounts also give the same predictions everywhere on the path, the judge faces two possible worlds that look identical. <a href="#lower">Section 5</a> shows why another debate format cannot avoid that problem.</p>
+<p>If the criterion fails, there is a positive probability that flipping truth and preview together on a set of erased vertices reverses the root and preserves both the constraints and the distribution of judge observations. For b-child XOR this requires an erased path, so f(z) = 1−(1−z)<sup>b</sup> and reliable debate is possible exactly when br ≤ 1.</p>
 
-<h2 id="model">2. What the judge and the experts know</h2>
-<p>We now allow any fixed number <i>m</i> of children. Every internal vertex obeys the same public rule. The rule lists the child configurations allowed for each parent value. Both values are possible. Throughout the main results, a given child configuration determines at most one parent value. The tree is finite, all branches have the same depth and the leaves are free.</p>
-<ul>
-<li><b>Truth, X.</b> Both experts know a complete assignment of true values that satisfies the rule. The judge does not.</li>
-<li><b>Opinion, Y.</b> At each vertex the judge’s opinion differs from the truth with probability <i>p</i>. Reading it again gives the same answer.</li>
-<li><b>Preview, Z.</b> Both experts see the same copy of the opinion, flipped with probability <i>η</i>. The judge never sees this copy. An expert can lie about it.</li>
-</ul>
-<p>All flips are independent across vertices and across the two steps. The error rates are known, with 0 &lt; p &lt; ½ and 0 &lt; η ≤ ½. When η = ½, the preview tells the experts nothing about the judge’s opinions. Perfect previews, η = 0, are covered in the <a href="../debate-constraints/">earlier note</a>.</p>
-<h3>What counts as success?</h3>
-<p>The experts take turns in public. After the debate, the judge may read opinions one at a time, using earlier answers to decide what to read next. The judge then names a winner. No answer reaches either expert during the debate.</p>
-<p>For <em>every</em> legal truth, the side defending the correct top value must have a strategy that wins with probability at least 1 − δ against any opponent. The probability averages over the two sources of error. The opponent can see all the previews and exploit them. There is no assumed distribution of true answers.</p>
-<details id="cost"><summary>Formal definition of cost and error</summary>
-<p>A protocol specifies the available moves as a function of the public transcript, the reads and the final decision. It may depend on the rule, the noise rates and δ. With at most d moves, at most K options per move and at most q final reads, the cost is</p>
-<div class="eq">C = d log<sub>2</sub> K + q.</div>
-<p>Both the bits exchanged and the judge’s reads count. There is no charge for internal computation. The numbers in Section 1 count reads alone. In that example communication also grows linearly in the number of reads.</p>
-<p>For each fixed X and Z, the conditional distribution of Y determines the probability of winning at every terminal transcript. Working backward through this finite game gives optimal pure strategies. This is valid because the two players share X and Z and receive no private feedback. Average the resulting error over Z for each X, then take the worst X. Let E(C) denote the infimum of that error over protocols of cost at most C and finite trees of any depth. Set t = ln(1/δ). All logs written ln are natural logs. A statement Θ(g) allows multiplicative constants independent of the growing budget or target accuracy.</p>
-</details>
-<details id="bayes"><summary>Derivation of the four possible predictions</summary>
-<p>For a reported truth x and preview z the judge calculates P(Y = 1 | X = x, Z = z). This is the prediction implied by the report. Bayes’ rule multiplies the probability of the opinion given x by the probability of z given that opinion. With A = ln((1−p)/p) and B = ln((1−η)/η), the log odds are</p>
-<div class="eq">ln[P(Y=1 | x,z) / P(Y=0 | x,z)] = (2x−1)A + (2z−1)B.</div>
-<p>Opposite claims give the same prediction only if A = B, equivalently η = p. Then the reports (1,0) and (0,1) both give ½. We call a vertex with Z ≠ X <i>erased</i> at equality. The judge still sees a bit, but the opponent can match the honest side’s prediction of that bit. The probability of this disagreement between truth and preview is</p>
-<div class="eq">r = p + η − 2pη, &nbsp; equal to 2p(1−p) when η = p.</div>
-</details>
+<h3 id="example">Example</h3>
+<p>For ternary XOR with p = ¼, one prover has worst-case error at least 1/16. Debate achieves arbitrarily small error for every fixed positive η except ¼. At η = ¼, br = 9/8 and every debate has error at least (9−√69)/12 ≈ 5.78%. <a href="proofs.html#example">Calculation</a></p>
 
-<h2 id="protocol">3. How to run the debate</h2>
-<p>Begin with the disputed top claim. At each step, the experts state the child values that support their positions. Since the parent values differ, at least one child must be disputed too.</p>
-<p>For example, at the top Alice could give <b>100</b> to support 1 and Bob could give <b>101</b> to support 0. Both rows satisfy XOR. The third child is where they disagree. Continue there, with Alice now defending 0 and Bob defending 1.</p>
-<div class="box">
-<div class="eyebrow">The protocol</div>
-<ol>
-<li><b>Record the predictions.</b> Each expert states what the preview said at the current vertex. The judge uses that report and the expert’s claimed value to calculate a probability for the judge’s opinion.</li>
-<li><b>Choose a disputed child.</b> Each expert supplies a legal child configuration. Alice picks a child on which they disagree. Repeat until the path has n vertices.</li>
-<li><b>Give Bob a turn to choose.</b> Start again at the top. On this path Bob chooses every disputed child.</li>
-<li><b>Check the predictions together.</b> The judge keeps the first pair of reports at each distinct vertex and reads its own opinion once per vertex. For each expert, multiply the probabilities that their predictions assigned to the observed answers. The expert with the larger product wins. Settle ties by a rule fixed in advance.</li>
-</ol>
-</div>
-<p>Giving each expert control of a path ensures that the truthful side gets to choose on one of them. The other side can search for unhelpful checks. Those checks cannot make the mathematical error bound worse, provided the judge keeps its opinions private until both paths are fixed.</p>
-<p><b>When η differs from p, one path suffices.</b> Every pair of opposing reports makes different predictions. The judge can simply follow the first disputed child at each step. This is the simpler protocol used for the 70% and 80% rows of the opening example.</p>
-<details id="score"><summary>Proof of the scoring guarantee and the numerical bounds</summary>
-<p>The correct player reports the actual truth and preview on both paths. At the final vertex no child row is required. Each step uses a constant number of bits for fixed m. Deduplication leaves at most 2n reads.</p>
-<p>Condition on the entire X,Z and the finished transcript. No player has seen any of the residual randomness in Y, so the selected opinions have independent conditional distributions. Let P<sub>v</sub> be the honest prediction and Q<sub>v</sub> the competing prediction at vertex v. The Q predictions need not come from a single consistent truth. They still define a product distribution on these distinct positions.</p>
-<p>If the competing likelihood matches or exceeds the honest one, the square root of the likelihood ratio is at least one. Its expectation therefore bounds the error. Independence gives</p>
-<div class="eq">P(error | X,Z, transcript) ≤ ∏<sub>v</sub> H(P<sub>v</sub>,Q<sub>v</sub>),<br>H(P,Q) = ∑<sub>y</sub> √(P(y)Q(y)).</div>
-<p>The number H, called the affinity, is at most one by Cauchy–Schwarz. Equality holds only for identical distributions. Extra distinct positions can only reduce this product. At a repeated vertex the honest report is identical on each path, so the worst affinity against that report bounds either occurrence.</p>
-<p>When η ≠ p there are only finitely many pairs and each affinity is strictly below one. At p = ¼, the two entries in each middle column are the probabilities of opinion 1 for preview 0 and preview 1, in that order.</p>
-<div class="scroll"><table><thead><tr><th>η</th><th>Claim 0</th><th>Claim 1</th><th>Largest H</th></tr></thead>
-<tbody><tr><td>0.30</td><td>1/8, 7/16</td><td>9/16, 7/8</td><td>√63 / 8</td></tr>
-<tr><td>0.25</td><td>1/10, 1/2</td><td>1/2, 9/10</td><td>1</td></tr>
-<tr><td>0.20</td><td>1/13, 4/7</td><td>3/7, 12/13</td><td>√48 / 7</td></tr></tbody></table></div>
-<p>For one path, raise the last column to the power n. This gives (√63/8)<sup>1755</sup> ≈ 9.96 × 10<sup>−7</sup> and (√48/7)<sup>1341</sup> ≈ 9.90 × 10<sup>−7</sup>.</p>
-<p>At η = p, every vertex with Z = X gives H ≤ exp(−κ) for some κ &gt; 0. We call these vertices informative. If the honest path contains k informative vertices and the judge can read only q positions, select the q smallest reported affinities, or all if fewer. The error bound is then exp(−κ min{q,k}). The judge does not have to know who is honest.</p>
-</details>
+<h2 id="window">4. Cost near the threshold</h2>
+<p>Suppose η = p and the criterion in Theorem 2 holds. If r f′(0) &lt; 1, cost is Θ(log(1/δ)) and the honest strategy needs only fixed lookahead. If r f′(0) = 1, total cost rises to exp((1/δ)<sup>Θ(1)</sup>) even though Θ(log(1/δ)) judge queries suffice. The expense is in locating informative checks. <a href="proofs.html#critical">Proof</a></p>
+<p>Now fix p such that r f(z) &gt; z somewhere at η = p. For nearby η ≠ p, both optimal total cost and the required number of queries scale as Θ(log(1/δ)/(η−p)²). <a href="proofs.html#window">Uniform bounds</a></p>
 
-<h2 id="alone">4. Why one expert cannot do as well</h2>
-<p>Consider what happens if only Alice speaks. The judge may inspect every opinion, ask follow-up questions and accept an arbitrarily long proof. The expert wants the judge to accept the top claim. When it is true, the expert must have a way to convince the judge. When it is false, the judge must reject even the most convincing lie.</p>
-<p>Imagine the expert has a convincing account of a tree with a true top claim. Change just the values along one path from the top to a leaf. At each internal vertex on that path, exactly one child changes, so flipping the parent preserves XOR. Now the top claim is false.</p>
-<p>The expert can keep defending the original account, using the preview they actually received. The judge must find evidence that one path has changed. With three children at each step, the number of possible paths triples at each level. If the judge’s opinions are too noisy, a changed path is hard to distinguish from an unusual run of ordinary errors.</p>
-<div class="box"><div class="eyebrow">Result 1 · One expert versus two</div>
-<p>For XOR with b ≥ 2 children, define I(p) = (1−2p) ln((1−p)/p). If <b>I(p) &lt; ln b</b>, every single-expert protocol has a positive worst-case error bound, regardless of preview accuracy.</p>
-<p>In that same range, two opposing experts can achieve error δ at total cost Θ(ln(1/δ)) for any fixed 0 &lt; η ≤ ½ with η ≠ p. The logarithmic lower bound follows from the comparison in <a href="#lower">Section 5</a>.</p></div>
-<p>At p = ¼, I(p) = ½ ln 3. With three children, even unlimited questioning cannot reduce the worst-case error below 1/16. This also applies to a judge working alone, who could simply ignore the expert.</p>
-<details id="single-proof"><summary>Proof of the impossibility and the 6.25% bound</summary>
-<p>Fix any one legal assignment x with root 1 and its proposed honest strategy. A false assignment can be formed by toggling precisely one root-to-leaf path. On each such false instance the dishonest claimant can run the exact same strategy for x, feeding it the <i>actual</i> preview Z. The false assignment is ignored. The resulting judge transcript, including any questions and independent private coins, is generated from Y by the same randomized rule in both experiments. Indeed Z is produced from Y by a channel independent of X. Thus the judge cannot distinguish the experiments better than a test with all of Y.</p>
-<p>Compare x with the uniform mixture over toggled paths. After XOR with x the null consists of iid Bernoulli(p) observations. The alternative replaces these by Bernoulli(1−p) on a uniformly chosen path. Let W be the likelihood ratio of the mixture to the null. The probability of rejecting the true account plus the worst probability of accepting a false one is at least E<sub>0</sub> min(1,W), since a worst case dominates a mixture. This reduction applies however the honest strategy encodes its private information.</p>
-<p>To see the last bound, at each observation the smaller of the two probability masses is the least possible contribution to the sum of errors. Summing those smaller masses gives the overlap E<sub>0</sub> min(1,W), where the subscript 0 denotes the unchanged account.</p>
-<p><b>An explicit bound.</b> At p = ¼ a flipped vertex contributes null second moment a = (1−p)²/p + p²/(1−p) = 7/3. Two independent uniform paths share a geometrically distributed number of vertices including the root, truncated at the finite depth. In the mixture second moment only their shared prefix contributes. Hence for b = 3,</p>
-<div class="eq">E<sub>0</sub> W² ≤ a(1−1/b)/(1−a/b) = 7.</div>
-<p>By Cauchy–Schwarz, 1 = (E<sub>0</sub>W)² ≤ E<sub>0</sub>min(1,W) · E<sub>0</sub>max(W,W²) ≤ 8 E<sub>0</sub>min(1,W). At least one error is therefore ≥ 1/16.</p>
-<h3>General b and p</h3>
-<p>Ignore the common root factor for a moment. Along the randomly changed path, let S<sub>k</sub> be the sum of the first k nonroot log likelihood increments, each +ln((1−p)/p) on a mismatch and its negative otherwise, minus k ln b. Under the alternative its drift is I(p)−ln b. Given the planted path and its observations down n edges, the conditional expectation of the mixture likelihood ratio for nonroot data is</p>
-<div class="eq">exp(S<sub>n</sub>) + (1−1/b) ∑<sub>k=0</sub><sup>n−1</sup> exp(S<sub>k</sub>).</div>
-<p>Group competing paths by where they first diverge. Off the planted path all remaining factors have mean one. With negative drift the infinite sum of exp(S<sub>k</sub>) is finite almost surely by the strong law. The extra root factor is bounded. Thus some fixed A ≥ 1 bounds the conditional expectation of W on an event of planted probability at least ½ uniformly in n. Markov’s inequality then gives W ≤ 2A with planted probability at least ¼. The overlap equals E<sub>planted</sub> min(1,1/W) ≥ 1/(8A).</p>
-</details>
-<details id="single-converse"><summary>When one expert does suffice</summary>
-<p>When the preview is independent of the judge’s opinion, the threshold is exact. A single expert can achieve arbitrarily small error if I(p) ≥ ln b. This guarantee allows the judge to inspect the whole tree.</p>
-<p>The claimant supplies any complete legal assignment with root 1. The judge compares it with Y and rejects if the mismatch pattern contains a path prefix whose score S<sub>k</sub> crosses a positive level h. After k edges, add ln((1−p)/p) for each nonroot mismatch, subtract it for a match, and subtract k ln b from the total.</p>
-<p>For a true report the sum of exp(S<sub>k</sub>) over all vertices at level k is a nonnegative mean-one martingale, so the chance any prefix crosses h is at most e<sup>−h</sup>. For a false root, the difference between the real assignment and any submitted legal assignment of opposite root must contain a complete path. Crucially, a dishonest claimant could select <i>which</i> path after seeing Z. A test justified only for a fixed independently chosen path would not establish soundness in this case.</p>
-<p><b>Independent preview.</b> When η = ½, the submitted assignment is independent of Y for a fixed truth. Fix a disagreement path from it. Its scores have drift I(p)−ln b. At positive drift take h equal to half the drift times n and use concentration. At zero drift take h = ln n. The chance a centered bounded walk does not cross by n is O((1+h)/√n). To see it, stop on leaving [−√n,h]. Mean zero bounds the chance of lower exit by (h+B)/√n for step bound B. The squared-walk martingale bounds expected exit time by (√n+B)(h+B) divided by step variance. Apply Markov to a late exit. This proves sharpness with a private judge.</p>
-<p><b>Arbitrary preview.</b> A stronger sufficient condition works even if the claimant sees Y exactly. If 2b√(p(1−p)) &lt; 1, with probability tending to one every full path of n nonroot vertices has strictly fewer than half actual errors, by a binomial tail bound and union over b<sup>n</sup> paths. Accept exactly when the submitted assignment differs from Y on fewer than half the vertices along every path. The truth passes on this event. Every opposite-root assignment fails along some path, even if selected after all errors are known. Between this sufficient condition and the impossibility bound for partially informative previews the exact one-claimant threshold is left open.</p>
-</details>
-
-<h2 id="lower">5. When no debate can resolve a disagreement</h2>
-<p>Return to the case where the judge and the preview are both 75% accurate. At any vertex the chance that the truth and the preview disagree is</p>
-<div class="eq">r = ¼ × ¾ + ¾ × ¼ = ⅜.</div>
-<p>Mark those vertices. At a marked vertex, the two opposing accounts can both predict a fair coin. Each marked vertex has three children, so on average <b>3 × ⅜ = 1.125</b> of them are marked. There is a positive probability that an unbroken path of marks reaches the leaves, however deep the tree is.</p>
-<p>On such a path flip both truth and preview. The new truth still satisfies XOR. The preview still disagrees with the truth at exactly the same vertices. The conditional distribution of every judge opinion is unchanged. The two sides can therefore defend opposite answers that the judge has no statistical way to separate.</p>
-<p>For a tree of n levels let a<sub>n</sub> be the probability of a fully marked path. The top must be marked and at least one of its three child trees must contain such a path. Independence gives</p>
-<div class="eq">a<sub>0</sub> = 1, &nbsp; a<sub>n+1</sub> = ⅜ [1 − (1−a<sub>n</sub>)³].</div>
-<p>Starting at one, the sequence decreases to (9−√69)/6, about 11.56%. On the paired cases, at least one answer must lose. The resulting worst-case error is at least half the probability of a marked path, or <b>5.78%</b>.</p>
-<details id="pairing"><summary>Proof for arbitrary protocols, including adaptive queries</summary>
-<p>The main difficulty is that the two worlds have different previews and the debaters see them. We cannot simply assume they will produce the same transcript. Instead we test the two strategies that would have to work in the two worlds.</p>
-<p>Fix two possible states s = (X,Z) and s′ = (X′,Z′) with opposite target values. In each state take a strategy securing the conditional game value for its correct side. Play these two strategies against each other, each fed its own state. The resulting transcript is legal in both worlds and identical, because moves only depend on the transcript and a strategy’s supplied information. Either strategy could be hard-coded as an opposing strategy in the other world. Hence the sum of the two errors under optimal play is at least the testing overlap of the two distributions of judge observations on this common transcript.</p>
-<p>For a deterministic adaptive read tree, the likelihood ratio of any leaf is a product of the conditional ratios at its distinct queries. Suppose at most D queried positions can have different conditional laws, with each pointwise ratio bounded both ways by e<sup>K₀</sup>. The testing overlap is at least exp(−K₀D). Another useful version is ½ exp(−KL(P‖Q)), where P and Q are the leaf laws. Indeed H(P,Q) ≥ exp(−KL(P‖Q)/2) by Jensen, and 1 − TV(P,Q) ≥ H(P,Q)²/2 by Cauchy–Schwarz. Here KL is relative entropy, TV is total variation distance and H is the affinity defined in Section 3. The chain rule adds the expected conditional relative entropies of the successive queries.</p>
-<p>To turn this into a worst-truth lower bound, take any coupling of opposite-root states with each marginal generated by a prior on legal truths followed by its actual preview channel. The worst-truth error is at least half the expected overlap. Equivalently one may use a measure-preserving pairing under a single prior, restricting to a pairing-invariant event. This marginal requirement prevents choosing a truth after seeing the noise. Full support for η &gt; 0 immediately gives a universal error lower bound ½ exp(−O(q)) by comparing any two fixed truths with their previews. Hence Θ(t) reads are necessary whenever arbitrarily small error is attainable for fixed positive rates.</p>
-<h3>Why pairing after seeing the marks is legitimate</h3>
-<p>First choose a truth uniformly among all legal assignments. Independently sample the disagreement indicators D = X ⊕ Z, each with probability r of being 1. Set Z = X ⊕ D. This generates exactly the required preview distribution for each truth. On the marked-path event choose the first such path in a fixed order using only D. Flipping X along the path and keeping D fixed pairs legal assignments with equal probability and opposite roots. The map is its own inverse. Thus the average error is at least half the probability of that event. A worst-case error cannot be smaller than the average.</p>
-<p>The same proof works whenever the positions that change form a legal difference between assignments and the change is chosen from D alone. This is where the symmetry of parity equations enters the next result.</p>
-</details>
-
-<h2 id="results">6. Which other rules allow reliable debate?</h2>
-<p>Consider any rule specified by a system of parity equations, possibly with fixed constants. Mathematicians call these <b>affine</b> rules. We still assume both parent values occur and that the child values determine the parent. The key property is simple. If a change preserves all equations for one legal assignment, the same change works for every legal assignment.</p>
-<p>To analyze a rule, compare every permitted child row for parent 0 with every row for parent 1. Record the positions where each pair differs. Call this collection ℱ. If the children are independently marked with probability z, write</p>
-<div class="eq">f(z) = P(the marked children include all positions in some set in ℱ).</div>
-<p>Let j count the individual children that can change the parent on their own. Then j = f′(0). For ordinary XOR, any one of the b children suffices, so j = b and f(z) = 1−(1−z)<sup>b</sup>.</p>
-<div class="box"><div class="eyebrow">Result 2 · A test for parity equations</div>
-<p><b>If η ≠ p,</b> the best error drops exponentially with cost. If η = p, set r = 2p(1−p) and check whether r f(z) = z has a solution with 0 &lt; z ≤ 1.</p>
-<ul>
-<li><b>A positive solution exists.</b> Every protocol has an error floor. It is at least half the largest solution.</li>
-<li><b>No positive solution and rj &lt; 1.</b> Error drops exponentially with cost. The honest player only needs to look a fixed number of levels ahead at each move.</li>
-<li><b>No positive solution and rj = 1.</b> Arbitrarily small error is possible, but progress is slow. The negative log of the best error grows like ln ln C.</li>
-</ul></div>
-<p>Here C counts the whole transcript and the judge’s reads. Exponential decay means that reaching error δ costs Θ(ln(1/δ)). There is no fourth case with rj &gt; 1 and no positive solution. In that case r f(z) starts above z near zero and lies below it at z = 1, so it must cross.</p>
-<h3>Three ways the rule matters</h3>
-<p><b>One XOR equation.</b> For b ≥ 2, the three outcomes at η = p correspond to br above, below or equal to one. The boundary for three children occurs at p = (1−1/√3)/2 ≈ 21.13%. With two children and p &lt; ½, the reliable, exponential case always applies.</p>
-<p><b>Two independent XOR equations.</b> Require the parent to equal the XOR of each of two disjoint groups of b children. A change must touch both groups, so j = 0 and f(z) = [1−(1−z)<sup>b</sup>]². Even here, reliable debate can fail. At b = 6 and r = ⅜, r f(¼) &gt; ¼. The equation must have a positive solution. A branching set of marked claims can hide the change.</p>
-<p><b>OR instead of XOR.</b> With OR, one true child makes the parent true. The same f describes the possible disagreements, but the result can change. If the top is true, Alice can pick a path of true claims before seeing the preview. If it is false, every claim is false. That asymmetry makes reliable debate possible even in the 75% example. The <a href="../debate-constraints/#preview">earlier note</a> gives the protocol. This is why the impossibility result needs the symmetry of parity equations.</p>
-<details id="recursion"><summary>Proof of the test and the exponential rates</summary>
-<p>The construction only needs the parent to be determined by the child row. For the impossibility proof, parity equations are essential to the argument. If the parent can take either value with identical children, two truths can differ only at the top. In that case the comparison in Section 5 gives an error floor because a single noisy observation cannot distinguish them perfectly.</p>
-<h3>How many useful checks can one player force?</h3>
-<p>At η = p let G<sub>v</sub> equal one if Z = X at vertex v and zero otherwise. Suppose the honest player controls the next child. Give the opponent the extra freedom to offer any disagreement set F in ℱ. The honest player then chooses a child in F. With n vertices remaining, the number of informative checks the honest player can guarantee in this game satisfies</p>
-<div class="eq">V<sub>0</sub> = 0, &nbsp; V<sub>n</sub>(v) = G<sub>v</sub> + min<sub>F ∈ ℱ</sub> max<sub>i ∈ F</sub> V<sub>n−1</sub>(vi).</div>
-<p>Working backward proves this guarantee even when the adversary sees the full preview. In an affine system each offered difference is feasible against a given truthful row. We will not assume all protocols have this form for the converse.</p>
-<p>Write u<sub>n,k</sub> = P(V<sub>n</sub> ≤ k), with u<sub>0,k</sub> = 1 for k ≥ 0 and u<sub>n,−1</sub> = 0. The value is low exactly when the adversary can offer a set all of whose children have low value. Child subtrees and the current mark are independent for every fixed legal truth, giving the exact recursion</p>
-<div class="eq">u<sub>n,k</sub> = r f(u<sub>n−1,k</sub>) + (1−r) f(u<sub>n−1,k−1</sub>).</div>
-<p>In particular u<sub>n,0</sub> decreases from one to the largest fixed point of r f. If r f(z) &lt; z for every z &gt; 0 and rj &lt; 1, compactness after extending the ratio at zero gives α = max r f(z)/z &lt; 1. Since f(z) ≤ mz, choose λ &gt; 0 so β = α + (1−r)m e<sup>−λ</sup> &lt; 1. Induction gives u<sub>n,k</sub> ≤ e<sup>λk</sup> β<sup>n</sup>. Thus the honest path contains a positive fraction of informative vertices except with exponentially small probability. This proves the claimed error rate with full planning. The next proof removes that expense.</p>
-<h3>Why a positive solution rules out every protocol</h3>
-<p>For an affine rule, each set F of differing children comes from a solution to the parity equations with the constants set to zero and the parent bit set to one. Adding this change modulo two to any legal row preserves the rule. Thus the probability that a change of the top value can be hidden entirely within marked vertices is exactly u<sub>n,0</sub>. The top must be marked and every subtree in some F must permit the same change. The pairing in Section 5 gives an error of at least u<sub>n,0</sub>/2. The largest positive solution is therefore an obstruction at every depth.</p>
-<p>In the exponential cases the protocol in Section 3 supplies the upper bound. The general comparison in Section 5 gives the matching order of cost, since q ≤ C and two opposite truths always exist.</p>
-</details>
-<details id="local"><summary>Proof that a fixed lookahead suffices when rj &lt; 1 and no positive solution exists</summary>
-<p>Computing V<sub>n</sub> exactly may require looking at the whole tree. The following strategy works with a fixed horizon L in the strict favorable regime. It can be implemented with O(n) local inspections of truth and preview, with a possibly very large parameter-dependent constant.</p>
-<p>For each child inspect the first L levels including that child. Give it rank h equal to the largest ℓ ≤ L with V<sub>ℓ</sub> = 0. Rank zero means the child itself is informative. Among the offered children pick one of minimum rank. We can supply L extra levels below the intended path, or ignore the final L choices in the argument.</p>
-<p><b>Deterministic observation.</b> At an erased vertex whose rank is between 1 and L−1, the selected child has strictly smaller rank. Otherwise the current offer could sustain at least one additional level containing no informative check. Thus if a chosen child has rank below L, the path must reach an informative vertex within the next L vertices, counting the child. In a path of n vertices with at most k informative vertices, all but at most (L+1)(k+1) of its n−1 edges must therefore start at an erased vertex and lead to a child of rank L.</p>
-<p><b>Count the possible paths.</b> Fix a candidate path in advance. On one of these required edges in direction i, the parent is erased. If {i} ∉ ℱ then some sibling must also have rank L, since the controller took a minimum-rank child from a nonsingleton offer. Drop the requirement on the chosen child itself. The remaining necessary events use only the parent mark and off-path sibling subtrees. Hence they are independent across the required edges of a fixed path. This independence would generally fail for the path selected during the debate.</p>
-<p>Let a<sub>L</sub> = u<sub>L,0</sub>. Summed over the m choices of direction, the probabilities of these necessary events total at most</p>
-<div class="eq">w = r [ j + (m−j)(m−1) a<sub>L</sub> ].</div>
-<p>As a<sub>L</sub> decreases to zero and rj &lt; 1, fix L with w &lt; 1. For a prescribed set of h exceptional edge indices, union over all directions bounds the probability by m<sup>h</sup> w<sup>n−1−h</sup>. For any λ &gt; 0 the sum over sets of size at most (L+1)(k+1) is at most</p>
-<div class="eq">exp[λ(L+1)(k+1)] (w + m e<sup>−λ</sup>)<sup>n−1</sup>.</div>
-<p>Choose λ large and then k a sufficiently small positive fraction of n. The bound decays exponentially. This proves the local claim against arbitrary globally informed play. It requires no lookahead from the judge, and no global search from the honest side. The dishonest player was allowed to choose its rows after seeing the entire preview.</p>
-</details>
-<details id="critical"><summary>Proof of the slow rate when rj = 1 and no positive solution exists</summary>
-<p>Suppose r = 1/j, with j ≥ 2, and f(z) &lt; jz for every z &gt; 0. In this section η = p. We prove that the best error is between two negative powers of ln C. Section 7 gives bounds near this case. The proof separates the cost of <i>finding</i> useful checks from the number of bits the judge has to read.</p>
-<h3>Upper bound from a game recursion</h3>
-<p>Since f is polynomial and the gap is strictly positive on (0,1], there are an integer ℓ ≥ 2 and a constant c &gt; 0 with z − f(z)/j ≥ c z<sup>ℓ</sup> on [0,1]. Take the order of the first nonzero term at zero and use compactness. The u<sub>n,k</sub> decrease in n since a longer path can use an optimal strategy for the shorter prefix. Telescoping the recursion over the last half of the times gives, for n ≥ 2,</p>
-<div class="eq">u<sub>n,k</sub><sup>ℓ</sup> ≤ K [1/n + u<sub>⌊n/2⌋,k−1</sub>].</div>
-<p>Indeed at each step the decrease is at least c u<sub>n,k</sub><sup>ℓ</sup> minus m u<sub>⌊n/2⌋,k−1</sub>. The total decrease is at most one. By induction from k = −1, for a sufficiently large constant K′ independent of k,</p>
-<div class="eq">u<sub>n,k</sub> ≤ K′ n<sup>−1/ℓ<sup>k+1</sup></sup>.</div>
-<p>The factor from halving n is at most 3 before taking the ℓ-th root, so a fixed K′ closes the induction. Take k = ⌊ln ln n /(2 ln ℓ)⌋. Then the probability of at most k informative positions on the controlled path is at most K′ exp(−√(ln n)/ℓ). Read just k of the most separated predictions. Their comparison contributes at most e<sup>−κk</sup> outside that event. This proves E(C) ≤ exp(−Ω(ln ln C)) with n proportional to C. For target error δ one can choose ln ln n proportional to t and q = O(t).</p>
-
-<h3>Lower bound against arbitrary scattered queries</h3>
-<p>A protocol need not follow tree edges. Let S be all positions it might read on any transcript and query branch. There are at most K<sup>d</sup> transcripts and fewer than 2<sup>q</sup> internal query nodes per terminal decision tree, so |S| ≤ 2<sup>C</sup>. Extend a shallower finite tree if necessary, ignoring extra coordinates in the protocol. Every finite truth extends, and any lower bound under a prior on the extension also bounds the worst original truth.</p>
-<p>Use only the j children that can change alone. Any path following them supports a homogeneous change of truth just on that path, by affine symmetry. Let M<sub>n</sub> be the smallest number of unerased vertices on any such path through its first n vertices. Choose a minimizing prefix uniformly among ties using an independent seed. The seed can be fixed when applying the pairing argument. Averaging over the iid mask and seed makes the endpoint uniform among j<sup>n−1</sup> vertices by symmetry. Thus the chance that its subtree contains even one element of S is at most 2<sup>C</sup>/j<sup>n−1</sup>. For n = ⌈2(C+1) ln 2 / ln j⌉ + 2 this is exponentially small. Except on this event, extend arbitrarily to a leaf. No later change can be seen by the judge.</p>
-<p>At this boundary, M<sub>n</sub> ≤ K ln ln n with probability bounded below independently of n. Here is an elementary argument. Write v<sub>n,k</sub> = P(M<sub>n</sub> ≤ k), g(z) = 1 − (1−z)<sup>j</sup>. The same recursion holds with f replaced by g. Since g(z) ≥ jz/(1+Kz) for a fixed K, taking reciprocals gives v<sub>n,0</sub> ≥ c/n. Monotonicity in n gives</p>
-<div class="eq">v<sub>n,k</sub> ≥ r g(v<sub>n,k</sub>) + (1−r) g(v<sub>n,k−1</sub>).</div>
-<p>Use g(z) ≥ z and z − g(z)/j ≤ K z². It follows that v<sub>n,k</sub> ≥ c′ √v<sub>n,k−1</sub>. After ⌈log<sub>2</sub> ln n⌉ such steps the lower bound is a positive constant. On the good event, the two states constructed by translation have different conditional forecast laws at only O(ln ln n) visible positions. The overlap lemma gives E(C) ≥ exp(−O(ln ln C)). This completes the proof of Result 2.</p>
-<p>The resource distinction is substantial. At the boundary only Θ(ln(1/δ)) actual judge reads are required and necessary. The communication in a protocol using that many reads must grow as exp((1/δ)<sup>Θ(1)</sup>) at optimum order in this sense. This conclusion uses the union of reachable queries, so an address chosen using previous judge responses cannot evade it.</p>
-</details>
-<details id="graphs"><summary>What still holds on a graph with cycles?</summary>
-<p>At η = p, fix a finite system of parity equations on any graph, with both target values possible. Write D for the set of vertices where the preview differs from the truth. A legal change is a set of bits that can be flipped together without breaking any equation.</p>
-<p>Let d(D) be the minimum number of unerased changes among legal changes reversing the target. Choosing a minimizing change using only D gives worst-truth error at least ½ E exp(−K₀ d(D)). With unlimited communication, let each player report a whole legal truth with its own root and a preview. Compare product forecasts on all vertices. An honest report differs from the opponent on at least d(D) informative positions, giving error at most E exp(−κ d(D)). Thus for any sequence of affine codes with both roots feasible and fixed η = p, arbitrarily reliable debate with unrestricted resources is equivalent to d(D) tending to infinity in probability. On trees the two-path protocol avoids sending a global assignment.</p>
-</details>
-
-<h2 id="window">7. How expensive is a nearly uninformative check?</h2>
-<p>The 75% example might seem too precise to matter. Even a small difference between the error rates, though, can make reliable debate expensive. Write Δ = |η−p| for the distance between the two rates.</p>
-<div class="box"><div class="eyebrow">Result 3 · The price of nearly identical predictions</div>
-<p>Suppose that at η = p there is some z &gt; 0 with r f(z) &gt; z. This holds in the opening example. For nearby rates with Δ &gt; 0, both the optimal total cost and the necessary number of judge reads grow as</p>
-<div class="eq">Θ(ln(1/δ) / Δ²).</div>
-<p>For the same target error δ, halving the gap multiplies the scale of the cost by four. The statement concerns the rate of growth. It does not give an exact factor for every pair of settings.</p></div>
-<details id="near-proof"><summary>Proof of the inverse-square dependence</summary>
-<p>Retain the affine hypothesis. Define r = p+η−2pη throughout. In a sufficiently small fixed neighborhood of the equality point, with both rates strictly between zero and one half, the bounds are uniform for C ≥ 1.</p>
-<div class="eq">−ln E(C) = Θ(1 + C Δ²).</div>
-<p><i>Proof.</i> At every position opposing forecasts have 1 − H at least cΔ², since their log odds are drawn from ±A ± B and the closest pair near equality differs by 2|A−B|. On a compact neighborhood the logistic map has derivative bounded above and below by positive constants there. For Bernoulli laws on this compact range 1 − H is comparable to the squared parameter difference, directly by taking square roots of the two masses. One traversal proves an upper error bound exp(−cCΔ²) up to constants. Reading just the root gives the constant term.</p>
-<p>The strict crossing supplies a probability bounded below of a root-reversing translation entirely on positions with Z ≠ X, uniformly at all depths. Under this translation only the two formerly coincident forecasts are exchanged. Their one-observation KL divergence is O(Δ²) by the same compactness and the inequality KL(P‖Q) ≤ ∑(P−Q)²/Q. The comparison in Section 5 gives error at least c′ exp(−KqΔ²) on averaging the pairing. This proves both bounds.</p>
-</details>
-
-<h3>At the boundary, finding evidence can be harder than checking it</h3>
-<p>For three-child XOR there is a second, more delicate case. Set both error rates to about 21.13%, precisely (1−1/√3)/2. Here the average number of marked children per marked vertex is exactly one. Debate can still reach any target error δ. The judge need only read on the order of ln(1/δ) opinions. Finding those opinions is much more expensive. Even the shortest debate, measured in bits, grows exponentially in a positive power of 1/δ.</p>
-<p>Keeping p at this value and moving η slightly in either direction helps. If η increases, the opposing predictions separate. If η decreases, they separate <em>and</em> long paths of marked vertices become harder to find. The two sides of the boundary have different rates.</p>
-<details id="scaling"><summary>Result 4 and proof · The rate on both sides of the boundary</summary>
-<p>Write r = p+η−2pη and Δ = |η−p|. As in Result 3, constants are uniform in a sufficiently small fixed neighborhood where both rates are strictly between 0 and ½.</p>
-<p>Fix j ≥ 3 and an affine relation with j children that can change the parent on their own and f(z) &lt; jz on (0,1]. Consider a neighborhood of η = p with 2jp(1−p) = 1. Set s = 1 − jr, s<sub>+</sub> = max(s,0), and define</p>
-<div class="eq">L(C,s) = 1 + ln ln(e² + min{C, 1/|s|}),<br>R(s) = s<sub>+</sub> / ln(e/s<sub>+</sub>).</div>
-<p>Use 1/0 = ∞ and R = 0 for s ≤ 0. Uniformly for C ≥ 2,</p>
-<div class="eq"><b>−ln E(C) = Θ( L(C,s) + C R(s) + C Δ² ).</b></div>
-<p>The three contributions come from the finite depth of the search, a deficit of erased paths, and the residual distinguishability of forecasts even on the unfavorable vertices.</p>
-<p>For ternary XOR at the boundary p, the eventual rate of exponential decay of error as C increases is of order (η−p)² above p. Below p it is of order (p−η)/ln(e/(p−η)). The L term accounts for finite budgets.</p>
-<p class="meta">This proof uses the notation in the <a href="#recursion">recursion</a> and <a href="#critical">boundary proof</a> of Section 6.</p>
-<h3>Proof of the achievable bound</h3>
-<p>Continue to call Z ≠ X positions erased for this proof, though their forecasts no longer coincide exactly. On the other positions the honest forecast remains separated from every opposite one by a constant. On all positions we retain separation of order at least Δ in parameter. Taking both traversals of length n proportional to C with all distinct checks, the conditional error is bounded by</p>
-<div class="eq">exp[−c(nΔ² + V<sub>n</sub>)].</div>
-<p>Here V<sub>n</sub> is evaluated using the actual mask with probability r. To bound E exp(−cV<sub>n</sub>), first repeat the half-interval telescoping argument. For d = max(−s,0), we have r f(z) ≤ z − c₀ z<sup>ℓ</sup> + d, and hence</p>
-<div class="eq">u<sub>n,k</sub> ≤ K (d + 1/n)<sup>1/ℓ<sup>k+1</sup></sup>.</div>
-<p>The same induction applies with d + 1/⌊n/2⌋ ≤ 3(d+1/n). Choosing k a small multiple of ln ln(1/(d+1/n)) when this is large shows that the negative log of the expectation is Ω(L(n,s)). For bounded L, the chance of an informative root supplies a uniform constant.</p>
-<p>Second, for s &gt; 0 the linear recursion u<sub>n,k</sub> ≤ (1−s)u<sub>n−1,k</sub> + m u<sub>n−1,k−1</sub> gives u<sub>n,k</sub> ≤ exp(λk − ns/2) with λ = ln(2m/s). Taking k = ⌊ns/(4λ)⌋ proves an additional Ω(nR(s)) bound whenever that expression is large. The maximum of two nonnegative bounds is at least half their sum. Replacing n by a constant multiple of C affects only the constants, and bounded budgets can use a root read.</p>
-
-<h3>Proof of the converse</h3>
-<p>Use the singleton translation and depth n chosen in Section 6, increasing n by a fixed additive constant if needed. We need an estimate uniform as the branching process approaches criticality from either side. For the singleton tree we claim that with probability at least a fixed c &gt; 0,</p>
-<div class="eq">M<sub>n</sub> ≤ K [L(n,s) + nR(s)].</div>
-<p>Write v<sub>k</sub> = v<sub>n,k</sub> in the notation of Section 6. If s ≤ 0, then v<sub>0</sub> ≥ c max{1/n, |s|}. The first term follows by comparison with criticality. For the second, r g(z) ≥ (1+|s|)z − Kz² has a positive subsolution z = c|s|. Iteration from one stays above it. The same square-root growth v<sub>k</sub> ≥ c′√v<sub>k−1</sub> therefore reaches constant probability in O(L(n,s)) steps.</p>
-<p>For s &gt; 0, iterating the reciprocal bound from g(z) ≥ jz/(1+Kz) gives v<sub>0</sub> ≥ c(1−s)<sup>n</sup>/(n+1). The monotonicity inequality of Section 6 gives, with a uniform K ≥ 1,</p>
-<div class="eq">v<sub>k−1</sub> ≤ K(s v<sub>k</sub> + v<sub>k</sub>²),<br>
-v<sub>k</sub> ≥ min{v<sub>k−1</sub>/(2Ks), √(v<sub>k−1</sub>/(2K))}.</div>
-<p>Below 2Ks² the first lower bound in the minimum applies. Shrink the parameter neighborhood so 2Ks &lt; ½. The number of multiplicative steps to reach 2Ks² is at most a constant times 1 + [ns + ln(n+1)]/ln(1/s), which is O(1 + nR(s)) because ln(n+1) ≤ ln(1/s) + ns. Above that level the square-root bound applies. If n ≥ 1/s, it reaches constant probability in O(1 + ln ln(e²+1/s)) more steps. If n &lt; 1/s then v<sub>0</sub> ≥ c′/(n+1) already exceeds 2Ks² for sufficiently small s, and O(1 + ln ln(e²+n)) steps suffice. This proves the claim.</p>
-<p>By uniformity of the minimizing endpoint, there is a fixed positive probability that this bound holds and that the subtree below the endpoint contains no possible judge query. Flipping the chosen path changes conditional laws on at most M<sub>n</sub> visible informative vertices and at most n visible erased vertices. The former each cost O(1) KL and the latter O(Δ²). The coupling and testing argument gives error at least c′ exp(−K′[L(n,s)+nR(s)+nΔ²]). As n grows proportionally to C, this proves Result 4.</p>
-</details>
-
-<h2 id="limits">8. What the model leaves open</h2>
-<p>The useful feature of a second expert is that the expert can point to the part of a story that would have to change. In the XOR example a single claimant can tell the same story in many different circumstances. Someone who knows the actual circumstances can challenge it at a particular child, over and over, until the judge has useful evidence.</p>
-<p>Three assumptions matter if we want to use this idea elsewhere.</p>
-<ul>
-<li><b>The experts know the whole truth.</b> At least one side must be able to report the correct local values. The proof does not cover two experts who share the same misconception.</li>
-<li><b>The judge keeps the final checks private.</b> The score relies on fresh uncertainty after the debate. Feedback during play or correlated mistakes can break the calculation. Checking several claims that all came from the same mistaken source may give far less evidence than their number suggests.</li>
-<li><b>The probabilities are known.</b> In the opening example the order of the two predictions reverses as accuracy crosses 75%. Even a small error in the assumed rates can make the judge reward the wrong account.</li>
-</ul>
-<p>The comparison establishes a benefit from having an informed opponent. It leaves open whether alternating turns can beat two long reports submitted simultaneously. It also leaves open how much an honest player needs to compute at the boundary.</p>
-<details id="signals"><summary>Extension to other kinds of private checks</summary>
-<p>Replace the two binary noise stages by any known finite local experiment. At each vertex, conditional on its truth, a signal available to both players and a private judge outcome are drawn jointly, independently across vertices. All conditional judge laws on signals of positive probability have full support on a common finite alphabet. For x = 0,1, let μ<sub>x</sub> be the distribution of the <i>conditional law</i> P(Y | X=x, signal) when that truth is x. These distributions live on a finite set of probability vectors. Several signals may give the same vector.</p>
-<p>Define two numbers from the common support T of μ<sub>0</sub> and μ<sub>1</sub>.</p>
-<div class="eq">r<sub>−</sub> = ∑<sub>w∈T</sub> min{μ<sub>0</sub>(w), μ<sub>1</sub>(w)}, &nbsp; r<sub>+</sub> = max<sub>x</sub> μ<sub>x</sub>(T).</div>
-<p><b>Sufficient condition.</b> Use the upper bounds with r<sub>+</sub> as the erasure rate. Each player reports a possible vector for the claimed truth. Every honest vector outside T gives a uniformly separated test. For a fixed truth the ambiguity indicators are independent and are dominated coordinatewise by iid erasures of probability r<sub>+</sub> under a uniform coupling. The path value is monotone in these indicators. The local proof also works, since every edge bound used only an upper bound on the parent erasure probability and the off-path rank probabilities.</p>
-<p><b>Necessary condition for affine systems.</b> Use r<sub>−</sub> in the impossibility and critical lower bounds. To see this, draw a common random seed at each coordinate. With probability r<sub>−</sub> choose the same forecast for both possible truth values from the normalized minimum masses. Otherwise draw the two residual forecasts with their required marginals. Omit a branch of zero probability. Given a forecast and truth, draw the underlying signal from its conditional law. The pre-sampled pairs of signals are independent of the affine truth. Select a root translation using only the common-forecast mask and an independent tie seed. Translate the truth while keeping the seeds fixed. Both states have the correct marginal signal channel, and every changed masked vertex has identical conditional judge laws. The proofs of Sections 5 and 6 now apply verbatim to this pairing.</p>
-<p>When the shared forecast vectors have equal masses under both truths, the two rates coincide. This gives Result 2’s fixed-parameter classification for this wider class, using their common rate in place of r. If the common rate is one, the positive fixed point at one gives impossibility. For asymmetric masses the interval between the two bounds is a genuine gap in this argument.</p>
-</details>
-<h3>How to check the arguments</h3>
-<p>The <a href="verify.mjs">finite checks</a> enumerate small trees and compare the recurrence with explicit pairs of truths. They also check the prediction bounds in Section 3 and the calculation for one expert in Section 4. Run <code>node preview-debate/verify.mjs</code> from the <a href="https://github.com/AstroNinja389/debate/tree/main/preview-debate">repository</a> root. These checks cover finite examples. They cannot establish the asymptotic results.</p>
-<p>The single-expert proof uses a path-detection argument related to <a href="https://arxiv.org/abs/math/0701668">Arias-Castro, Candès, Helgason and Zeitouni</a>. The fixed-point calculation in Section 6 is related to <a href="https://portal.research.lu.se/en/publications/exact-erasure-channel-density-evolution-for-protograph-based-gene/">decoding with erasures</a>. The slow growth of the minimum along a branching path is classical. See <a href="https://doi.org/10.1007/BF00715186">Bramson</a> and <a href="https://doi.org/10.1007/BF01193752">Dekking and Host</a>.</p>
-<p>This note counts every bit exchanged. <a href="https://arxiv.org/abs/2602.08630">Debate is efficient with your time</a> studies a different measure that charges for the bits a verifier actually inspects. The comparison with earlier work is selective. No claim of priority is intended.</p>
-<footer class="mast"><a href="../debate-constraints/">Earlier note · Which constraints make debate reliable?</a><a href="#top">Back to top ↑</a></footer>
+<footer id="limits">
+<p>The comparison isolates the value of an informed opponent. Whether alternating turns improve on simultaneous reports remains open here.</p>
+<nav><a href="proofs.html">Proofs, extensions and references</a><a href="../debate-constraints/">Earlier note on constraints</a></nav>
+</footer>
 </main>
 </body>
 </html>

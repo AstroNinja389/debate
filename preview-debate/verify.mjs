@@ -137,13 +137,24 @@ close(second,2*a/3+2*a*a/9+a**3/9)
 close(a*(1-1/3)/(1-a/3),7)
 assert.ok(second<7 && overlap>=1/(1+second))
 console.log('Single proof, 3 levels, second moment and overlap:',second,overlap)
-const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
-const stack=[]
-for(const [,end,tag] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi)){
-  if(['meta','br','link','input'].includes(tag))continue
-  if(end)assert.equal(stack.pop(),tag)
-  else stack.push(tag)
+for(const filename of ['./index.html','./proofs.html']){
+  const url = new URL(filename,import.meta.url)
+  const html = readFileSync(url,'utf8')
+  const stack=[]
+  for(const [,end,tag] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/gi)){
+    if(['meta','br','link'].includes(tag))continue
+    if(end)assert.equal(stack.pop(),tag)
+    else stack.push(tag)
+  }
+  assert.deepEqual(stack,[])
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])
+  assert.equal(ids.length,new Set(ids).size)
+  for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
+    const target=new URL(href,url)
+    if(target.protocol!=='file:')continue
+    if(target.pathname.endsWith('/'))target.pathname+='index.html'
+    const page=readFileSync(target,'utf8')
+    if(target.hash)assert.ok(page.includes('id="'+target.hash.slice(1)+'"'),href)
+  }
+  console.log(filename,'links, anchors and tag balance passed.')
 }
-assert.deepEqual(stack,[])
-for(const [,id] of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes('id="'+id+'"'))
-console.log('Internal links and tag balance passed.')
